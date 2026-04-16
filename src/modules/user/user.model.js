@@ -1,0 +1,104 @@
+import mongoose from "mongoose";
+import {
+  RECORD_STATUS,
+  VALID_RECORD_STATUS,
+  VALID_USER_ROLES,
+} from "../../constants/index.js";
+
+const UserSchema = new mongoose.Schema(
+  {
+    fullName: {
+      type: String,
+      trim: true,
+    },
+    country: { type: String, trim: true },
+    countryCode: {
+      type: String,
+    },
+    phone: {
+      type: Number,
+    },
+    email: {
+      type: String,
+      trim: true,
+    },
+    city: {
+      type: String,
+      trim: true,
+    },
+    state: {
+      type: String,
+      trim: true,
+    },
+    zipcode: {
+      type: Number,
+    },
+    password: {
+      type: String,
+    },
+    specialization: {
+      type: String,
+      trim: true,
+    },
+    experience: {
+      type: Number,
+    },
+    otpVerificationToken: {
+      type: String,
+    },
+    otp: {
+      type: String,
+    },
+    role: {
+      type: Number,
+      enum: VALID_USER_ROLES,
+      required: true,
+    },
+    recordStatus: {
+      type: Number,
+      enum: VALID_RECORD_STATUS,
+      default: RECORD_STATUS.ACTIVE,
+    },
+    fcmToken: {
+      type: String,
+      trim: true,
+    },
+    lastLogin: {
+      type: Date,
+    },
+  },
+  { timestamps: true },
+);
+
+//index for unique email and role
+UserSchema.index(
+  { email: 1, role: 1 },
+  {
+    unique: true,
+    partialFilterExpression: {
+      email: { $type: "string" },
+      role: { $type: "number" },
+      recordStatus: {
+        $in: [RECORD_STATUS.ACTIVE, RECORD_STATUS.INACTIVE],
+      },
+    },
+  },
+);
+
+//index for unique phone and role
+UserSchema.index(
+  { phone: 1, role: 1 },
+  {
+    unique: true,
+    partialFilterExpression: {
+      phone: { $type: "number" },
+      role: { $type: "number" },
+      recordStatus: {
+        $in: [RECORD_STATUS.ACTIVE, RECORD_STATUS.INACTIVE],
+      },
+    },
+  },
+);
+
+const UserModel = mongoose.model("users", UserSchema);
+export default UserModel;

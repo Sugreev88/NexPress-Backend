@@ -1,0 +1,30 @@
+import authRoute from "../modules/auth/auth.route.js";
+import userRoute from "../modules/user/user.route.js";
+import inventoryRoute from "../modules/inventory/inventory.route.js";
+import cartRoute from "../modules/cart/cart.route.js";
+import orderRoute from "../modules/order/order.route.js";
+import notificationRoute from "../modules/notification/notification.route.js";
+import homeRoute from "../modules/home/home.route.js";
+
+const initializeRoutes = (app) => {
+  const V1_BASE_URL = `/api/v1`;
+
+  //--auth routes--//
+  app.use(`${V1_BASE_URL}/auth`, authRoute);
+
+  //--user routes--//
+  app.use(`${V1_BASE_URL}/user`, userRoute);
+
+  //--user routes--//
+  app.use(`${V1_BASE_URL}/notification`, notificationRoute);
+
+  //--home routes--//
+  app.use(`${V1_BASE_URL}/home`, homeRoute);
+
+  //--pharmmacy route -//
+  app.use(`${V1_BASE_URL}/inventory`, inventoryRoute);
+  app.use(`${V1_BASE_URL}/cart`, cartRoute);
+  app.use(`${V1_BASE_URL}/order`, orderRoute);
+};
+
+export { initializeRoutes };

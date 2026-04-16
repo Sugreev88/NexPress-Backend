@@ -1,0 +1,78 @@
+import Joi from "joi";
+
+//--update doctor profile validator--//
+const updateDoctorProfileValidator = Joi.object({
+  step: Joi.number().required().min(1).max(3),
+  personalDetails: Joi.object({
+    fullName: Joi.string().required().trim(),
+    specialization: Joi.string().required().trim(),
+    experience: Joi.number().positive(),
+  }).when("step", {
+    is: 1,
+    then: Joi.required(),
+    otherwise: Joi.optional(),
+  }),
+  clinicDetails: Joi.object({
+    clinicName: Joi.string().required().trim(),
+    clinicAddress: Joi.string().required().trim(),
+    consultationFee: Joi.number().positive(),
+    currency: Joi.string().required().trim(),
+  }).when("step", {
+    is: 2,
+    then: Joi.required(),
+    otherwise: Joi.optional(),
+  }),
+  licenseDetails: Joi.object({
+    medicalLicense: Joi.string().required().trim(),
+    idProof: Joi.string().required().trim(),
+  }).when("step", {
+    is: 3,
+    then: Joi.required(),
+    otherwise: Joi.optional(),
+  }),
+}).required();
+
+//--update driver profile validator--//
+const updateDriverProfileValidator = Joi.object({
+  step: Joi.number().required().min(1).max(3),
+  personalDetails: Joi.object({
+    fullName: Joi.string().required().trim(),
+    country: Joi.string().required().trim(),
+    countryCode: Joi.string().required().trim(),
+    phone: Joi.number().required().positive().strict(),
+    email: Joi.string().email().required().trim(),
+    city: Joi.string().email().required().trim(),
+    state: Joi.string().email().required().trim(),
+    zipcode: Joi.number().required().positive().strict(),
+  }).when("step", {
+    is: 1,
+    then: Joi.required(),
+    otherwise: Joi.optional(),
+  }),
+  professionalInfo: Joi.object({
+    license: Joi.string().required().trim(),
+    otherDocuments: Joi.string().required().trim(),
+    experience: Joi.number().positive(),
+    bio: Joi.string().required().trim(),
+  }).when("step", {
+    is: 2,
+    then: Joi.required(),
+    otherwise: Joi.optional(),
+  }),
+  carInfo: Joi.object({
+    carImages: Joi.array()
+      .items(Joi.string().required().trim())
+      .required()
+      .min(1),
+    carName: Joi.string().required().trim(),
+    carType: Joi.string().required().trim(),
+    seatingCapacity: Joi.number().required().positive(),
+    carNumber: Joi.string().required().trim(),
+  }).when("step", {
+    is: 3,
+    then: Joi.required(),
+    otherwise: Joi.optional(),
+  }),
+}).required();
+
+export { updateDoctorProfileValidator, updateDriverProfileValidator };
