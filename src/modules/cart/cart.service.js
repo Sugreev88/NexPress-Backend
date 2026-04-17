@@ -2,7 +2,7 @@ import { DELIVERY_OPTIONS, USER_ROLES } from "../../constants/index.js";
 import { DEFAULT_FILTER } from "../../db/db.defaults.js";
 import { ThrowError } from "../../error/errorHandler.js";
 import { convertToObjectId, getPaginationParams } from "../auth/auth.helper.js";
-import { cartRepository } from "./Cart.repository.js";
+import { cartRepository } from "./cart.repository.js";
 import { fetchMedicineDetailsById } from "../inventory/inventory.service.js";
 
 //--add to cart--//

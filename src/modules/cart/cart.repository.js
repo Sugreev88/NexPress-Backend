@@ -1,4 +1,4 @@
-import CartModel from "./Cart.model.js";
+import CartModel from "./cart.model.js";
 import { BaseRepository } from "../../repositories/base.repository.js";
 
 export class CartRepository extends BaseRepository {
