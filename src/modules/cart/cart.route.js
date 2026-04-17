@@ -1,7 +1,7 @@
 import express from "express";
 const router = express.Router();
 
-import * as CartController from "./Cart.controller.js";
+import * as cartController from "./cart.controller.js";
 import { tryCatchHandler } from "../../middleware/tryCatchWrapper.js";
 import { send_Response } from "../../middleware/httpResponse.js";
 import {
@@ -16,7 +16,7 @@ router
   .post(
     verifyLogintoken,
     allowedRoles([USER_ROLES.CUSTOMER]),
-    tryCatchHandler(CartController.handleAddcart),
+    tryCatchHandler(cartController.handleAddcart),
     send_Response,
   );
 
@@ -26,7 +26,7 @@ router
   .post(
     verifyLogintoken,
     allowedRoles([USER_ROLES.CUSTOMER]),
-    tryCatchHandler(CartController.handleCartItemsRemove),
+    tryCatchHandler(cartController.handleCartItemsRemove),
     send_Response,
   );
 
@@ -36,7 +36,7 @@ router
   .get(
     verifyLogintoken,
     allowedRoles([USER_ROLES.CUSTOMER]),
-    tryCatchHandler(CartController.handleGetCartSummary),
+    tryCatchHandler(cartController.handleGetCartSummary),
     send_Response,
   );
 
