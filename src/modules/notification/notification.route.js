@@ -25,4 +25,14 @@ router
     send_Response,
   );
 
+//--update notification settings--//
+router
+  .route("/setting")
+  .put(
+    verifyLogintoken,
+    allowedRoles([USER_ROLES.PHARMACY]),
+    tryCatchHandler(notificationController.handleUpdateNotificationSettings),
+    send_Response,
+  );
+
 export default router;

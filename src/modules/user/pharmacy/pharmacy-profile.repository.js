@@ -1,5 +1,5 @@
-import PharmacyModel from "../Pharmacy/Pharmacy.model.js";
-import { BaseRepository } from "../../repositories/base.repository.js";
+import PharmacyModel from "./pharmacy-profile.model.js";
+import { BaseRepository } from "../../../repositories/base.repository.js";
 
 export class PharmacyRepository extends BaseRepository {
   constructor() {
@@ -43,4 +43,4 @@ export class PharmacyRepository extends BaseRepository {
   }
 }
 
-export const PharmacyRepository = new PharmacyRepository();
+export const pharmacyRepository = new PharmacyRepository();

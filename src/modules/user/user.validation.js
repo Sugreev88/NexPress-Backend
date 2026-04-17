@@ -75,4 +75,41 @@ const updateDriverProfileValidator = Joi.object({
   }),
 }).required();
 
-export { updateDoctorProfileValidator, updateDriverProfileValidator };
+//--update pharmacy profile validator--//
+const updatePharmacyProfileValidator = Joi.object({
+  step: Joi.number().required().min(1).max(3),
+  personalDetails: Joi.object({
+    pharmacyName: Joi.string().required().trim(),
+    ownerName: Joi.string().required().trim(),
+    country: Joi.string().required().trim(),
+    phone: Joi.number().required().positive().strict(),
+    email: Joi.string().email().required().trim(),
+  }).when("step", {
+    is: 1,
+    then: Joi.required(),
+    otherwise: Joi.optional(),
+  }),
+  licenseDetails: Joi.object({
+    license: Joi.string().required().trim(),
+    gst: Joi.string().required().trim(),
+  }).when("step", {
+    is: 2,
+    then: Joi.required(),
+    otherwise: Joi.optional(),
+  }),
+  addressDetails: Joi.object({
+    shopAddress: Joi.string().required().trim(),
+    city: Joi.string().required().trim(),
+    zipcode: Joi.number().required().positive(),
+  }).when("step", {
+    is: 3,
+    then: Joi.required(),
+    otherwise: Joi.optional(),
+  }),
+}).required();
+
+export {
+  updateDoctorProfileValidator,
+  updateDriverProfileValidator,
+  updatePharmacyProfileValidator,
+};

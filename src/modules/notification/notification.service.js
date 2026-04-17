@@ -1,6 +1,7 @@
 import { STATUS } from "../../constants/index.js";
 import { DEFAULT_PROJECTION } from "../../db/db.defaults.js";
 import { convertToObjectId, getPaginationParams } from "../auth/auth.helper.js";
+import { notificationSettingRepository } from "./notification-setting.repository.js";
 import { notificationRepository } from "./notification.repository.js";
 
 //--fetch notifications--//
@@ -91,4 +92,16 @@ export const sendPushNotification = async (data) => {
     data: usersNotificationData,
   });
   return;
+};
+
+//--update notification settings--//
+export const updateNotificationSettings = async (data) => {
+  const { userId, allowedNotifications } = data;
+  const filter = { userId: userId };
+  const options = { new: true, upsert: true };
+  return await notificationSettingRepository.findAndUpdateNotificationSetting({
+    filter,
+    data,
+    options,
+  });
 };

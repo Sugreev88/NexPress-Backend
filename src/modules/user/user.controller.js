@@ -26,6 +26,14 @@ export const handleUserProfileRegistartion = async function (req, res, next) {
         },
       );
       break;
+    case USER_ROLES.PHARMACY:
+      value = await userValidator.updatePharmacyProfileValidator.validateAsync(
+        req.body,
+        {
+          abortEarly: true,
+        },
+      );
+      break;
     default:
       ThrowError(`invalid_role`);
       break;
