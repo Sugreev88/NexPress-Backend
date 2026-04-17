@@ -110,3 +110,11 @@ const registerPharmacyProfile = async (data) => {
   }
   return updatedDetails;
 };
+
+//--update user onine status--//
+export const updateUserOnlineStatus = async (data) => {
+  const { userId, onlineStatus } = data;
+  const filter = { _id: userId };
+  const dataToUpdate = { onlineStatus };
+  return await userRepository.updateUser({ filter, data: dataToUpdate });
+};

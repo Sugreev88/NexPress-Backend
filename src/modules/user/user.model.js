@@ -1,13 +1,19 @@
 import mongoose from "mongoose";
 import {
   RECORD_STATUS,
+  STATUS,
   VALID_RECORD_STATUS,
+  VALID_STATUS,
   VALID_USER_ROLES,
 } from "../../constants/index.js";
 
 const UserSchema = new mongoose.Schema(
   {
     fullName: {
+      type: String,
+      trim: true,
+    },
+    pharmacyName: {
       type: String,
       trim: true,
     },
@@ -53,6 +59,11 @@ const UserSchema = new mongoose.Schema(
       type: Number,
       enum: VALID_USER_ROLES,
       required: true,
+    },
+    onlineStatus: {
+      type: Number,
+      enum: VALID_STATUS,
+      default: STATUS.FALSE,
     },
     recordStatus: {
       type: Number,

@@ -1,4 +1,5 @@
 import Joi from "joi";
+import { VALID_STATUS } from "../../constants/index.js";
 
 //--update doctor profile validator--//
 const updateDoctorProfileValidator = Joi.object({
@@ -80,7 +81,7 @@ const updatePharmacyProfileValidator = Joi.object({
   step: Joi.number().required().min(1).max(3),
   personalDetails: Joi.object({
     pharmacyName: Joi.string().required().trim(),
-    ownerName: Joi.string().required().trim(),
+    fullName: Joi.string().required().trim(),
     country: Joi.string().required().trim(),
     phone: Joi.number().required().positive().strict(),
     email: Joi.string().email().required().trim(),
@@ -108,8 +109,17 @@ const updatePharmacyProfileValidator = Joi.object({
   }),
 }).required();
 
+//--update user online status--//
+const updateUserOnlineStatusValidator = Joi.object({
+  onlineStatus: Joi.number()
+    .required()
+    .strict()
+    .valid(...VALID_STATUS),
+}).required();
+
 export {
   updateDoctorProfileValidator,
   updateDriverProfileValidator,
   updatePharmacyProfileValidator,
+  updateUserOnlineStatusValidator,
 };

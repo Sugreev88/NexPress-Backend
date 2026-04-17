@@ -101,6 +101,9 @@ const responseMessage = ({ title, lang = "en", key }) => {
     order_delivered_notification_description: {
       en: "Your order has been successfully delivered.",
     },
+    success_logged_in: {
+      en: "Successfully logged in",
+    },
   };
 
   if (!messages[title]) {

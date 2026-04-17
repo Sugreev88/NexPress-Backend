@@ -4,7 +4,7 @@ import inventoryRoute from "../modules/inventory/inventory.route.js";
 import cartRoute from "../modules/cart/cart.route.js";
 import orderRoute from "../modules/order/order.route.js";
 import notificationRoute from "../modules/notification/notification.route.js";
-import homeRoute from "../modules/home/home.route.js";
+import homeRoute from "../modules/dashboard/dashboard.route.js";
 import bankRoute from "../modules/bank/bank.route.js";
 
 const initializeRoutes = (app) => {
@@ -20,7 +20,7 @@ const initializeRoutes = (app) => {
   app.use(`${V1_BASE_URL}/notification`, notificationRoute);
 
   //--home routes--//
-  app.use(`${V1_BASE_URL}/home`, homeRoute);
+  app.use(`${V1_BASE_URL}/dashboard`, homeRoute);
 
   //--bank routes--//
   app.use(`${V1_BASE_URL}/bank`, bankRoute);

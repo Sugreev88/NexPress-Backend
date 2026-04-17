@@ -20,4 +20,14 @@ router
     send_Response,
   );
 
+//--update user online status--//
+router
+  .route("/online-status")
+  .put(
+    verifyLogintoken,
+    allowedRoles([USER_ROLES.DOCTOR]),
+    tryCatchHandler(authController.handleUserOnlineStatus),
+    send_Response,
+  );
+
 export default router;

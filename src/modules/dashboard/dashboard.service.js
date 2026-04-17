@@ -7,6 +7,7 @@ import {
 } from "../../constants/index.js";
 import { userRepository } from "../user/user.repository.js";
 
+//--fetch home page details--//
 export const fetchHomePageDetails = async (data) => {
   const { userId, role } = data;
   let homePageDetails;
@@ -16,10 +17,7 @@ export const fetchHomePageDetails = async (data) => {
       break;
     case USER_ROLES.SUPERVISOR:
       return await fetchSupervisorHomePageDetails({ userId });
-    case USER_ROLES.BRAND_AMBASSADOR:
-      return {};
-    case USER_ROLES.DRIVER:
-      return {};
+      break;
   }
   return homePageDetails;
 };
@@ -31,6 +29,27 @@ const fetchPharmacyVendorHomePageDetails = async (data) => {
 
   const pipeline = [
     { $match: filter },
+    {
+      $lookup: {
+        from: "pharmacy_profiles",
+        let: { userId: "$_id" }, // array of productIds
+        pipeline: [
+          {
+            $match: {
+              $expr: { $eq: ["$userId", "$$userId"] }, // match all products
+            },
+          },
+          { $project: { addressDetails: 1 } },
+        ],
+        as: "profileDetails",
+      },
+    },
+    {
+      $unwind: {
+        path: "$profileDetails",
+        preserveNullAndEmptyArrays: true,
+      },
+    },
     {
       $lookup: {
         from: "notifications",
@@ -223,6 +242,9 @@ const fetchPharmacyVendorHomePageDetails = async (data) => {
     },
     {
       $project: {
+        fullName: 1,
+        pharmacyName: 1,
+        profileDetails: 1,
         pendingOrders: 1,
         todayOrders: 1,
         earningsToday: 1,
@@ -234,4 +256,24 @@ const fetchPharmacyVendorHomePageDetails = async (data) => {
   ];
   const homepageDetails = await userRepository.userAggregation({ pipeline });
   return homepageDetails[0];
+};
+
+//--get earning dashboard--//
+export const getEarningDashboard = async (data) => {
+  const { userId, role } = data;
+  let dashboardDetails;
+  switch (role) {
+    case USER_ROLES.PHARMACY:
+      dashboardDetails = await pharmacyEarningDashboard(data);
+      break;
+    case USER_ROLES.SUPERVISOR:
+      return await fetchSupervisorHomePageDetails({ userId });
+      break;
+  }
+  return dashboardDetails;
+};
+
+//--get earning dashboard--//
+const pharmacyEarningDashboard = async (data) => {
+  const { userId } = data;
 };

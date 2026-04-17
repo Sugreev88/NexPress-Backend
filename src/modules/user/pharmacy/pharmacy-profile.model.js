@@ -29,6 +29,9 @@ const PharmacyProfileSchema = new mongoose.Schema(
   {
     licenseDetails: PharmacyLicenseSchema,
     addressDetails: PharmacyAddressSchema,
+    userId: {
+      type: mongoose.Schema.Types.ObjectId,
+    },
   },
   { timestamps: true },
 );
