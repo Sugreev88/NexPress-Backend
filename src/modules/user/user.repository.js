@@ -37,6 +37,10 @@ export class UserRepository extends BaseRepository {
   async userAggregation({ pipeline }) {
     return await this.aggregate({ pipeline });
   }
+
+  async distinctUser({ field, match }) {
+    return await this.distinct({ field, match });
+  }
 }
 
 export const userRepository = new UserRepository();

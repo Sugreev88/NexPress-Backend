@@ -57,3 +57,25 @@ export const handleUpdateNotificationSettings = async function (
   req.count = 0;
   next();
 };
+
+//--handle get notification settings--//
+export const handleGetNotificationSettings = async function (req, res, next) {
+  const { userId, role } = req.loggedInUser;
+
+  //get notification settings
+  const details = await NotificationService.getNotificationSettings({
+    userId,
+  });
+
+  //response data
+  const responseData = {
+    details: details,
+  };
+
+  req.httpStatus = 200;
+  req.statusCode = 1;
+  req.message = "success";
+  req.data = responseData;
+  req.count = 0;
+  next();
+};

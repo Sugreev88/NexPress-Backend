@@ -74,6 +74,10 @@ const UserSchema = new mongoose.Schema(
       type: String,
       trim: true,
     },
+    agoraUUID: {
+      type: String,
+      trim: true,
+    },
     lastLogin: {
       type: Date,
     },

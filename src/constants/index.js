@@ -65,6 +65,29 @@ const NOTIFICATION_TYPES = {
 };
 const VALID_NOTIFICATION_TYPES = Object.values(NOTIFICATION_TYPES);
 
+//--consultation type--//
+const CONSULTATION_TYPE = {
+  VIDEO: 1,
+  AUDIO: 2,
+  CHAT: 3,
+};
+const VALID_CONSULTATION_TYPE = Object.values(CONSULTATION_TYPE);
+
+//--gender--//
+const GENDER = {
+  MALE: "male",
+  FEMALE: "female",
+};
+const VALID_GENDER = Object.values(GENDER);
+
+//--booking status--//
+const BOOKING_STATUS = {
+  PENDING: 1,
+  COMPLETED: 2,
+  CANCEL: 3,
+};
+const VALID_BOOKING_STATUS = Object.values(BOOKING_STATUS);
+
 export {
   VALID_RECORD_STATUS,
   RECORD_STATUS,
@@ -82,4 +105,9 @@ export {
   VALID_PAYMENT_STATUS,
   VALID_NOTIFICATION_TYPES,
   NOTIFICATION_TYPES,
+  CONSULTATION_TYPE,
+  VALID_CONSULTATION_TYPE,
+  VALID_GENDER,
+  BOOKING_STATUS,
+  VALID_BOOKING_STATUS,
 };

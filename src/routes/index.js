@@ -6,6 +6,8 @@ import orderRoute from "../modules/order/order.route.js";
 import notificationRoute from "../modules/notification/notification.route.js";
 import homeRoute from "../modules/dashboard/dashboard.route.js";
 import bankRoute from "../modules/bank/bank.route.js";
+import slotRoute from "../modules/slot/slot.route.js";
+import consultationRoute from "../modules/consultation/consultation.route.js";
 
 const initializeRoutes = (app) => {
   const V1_BASE_URL = `/api/v1`;
@@ -24,6 +26,12 @@ const initializeRoutes = (app) => {
 
   //--bank routes--//
   app.use(`${V1_BASE_URL}/bank`, bankRoute);
+
+  //--slot routes--//
+  app.use(`${V1_BASE_URL}/slot`, slotRoute);
+
+  //--consultation routes--//
+  app.use(`${V1_BASE_URL}/consultation`, consultationRoute);
 
   //--pharmmacy route -//
   app.use(`${V1_BASE_URL}/inventory`, inventoryRoute);

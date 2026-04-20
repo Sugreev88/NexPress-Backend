@@ -104,6 +104,22 @@ const responseMessage = ({ title, lang = "en", key }) => {
     success_logged_in: {
       en: "Successfully logged in",
     },
+    success_update_slot_details: {
+      en: "Successfully updated slot details",
+    },
+    invalid_doctor_id: {
+      en: "Invalid doctor id",
+    },
+    slot_unavailable: {
+      en: "Slot unavailable",
+    },
+    new_consultation_booking_notification_title: {
+      en: "New Appointment Scheduled",
+    },
+
+    new_consultation_booking_notification_description: {
+      en: "You have a new consultation booking. Review the appointment details and prepare accordingly.",
+    },
   };
 
   if (!messages[title]) {

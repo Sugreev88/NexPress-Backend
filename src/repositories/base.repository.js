@@ -89,4 +89,8 @@ export class BaseRepository {
     let query = this.model.aggregate(pipeline);
     return await query;
   }
+
+  async distinct({ field, match = {} }) {
+    return await this.model.distinct(field, match);
+  }
 }

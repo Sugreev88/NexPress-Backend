@@ -1,17 +1,14 @@
 import { USER_ROLES } from "../../constants/index.js";
 import { ThrowError } from "../../error/errorHandler.js";
-import * as NotificationService from "./conultation.service.js";
-import { updateNotificationSettingValidator } from "./notification.validation.js";
+import * as ConsultationService from "./consultation.service.js";
+import * as consultationValidator from "./consultation.validation.js";
 
-//--handle get notifications--//
-export const handleGetNotifications = async function (req, res, next) {
+//--handle get consultation categories--//
+export const handleGetConsultationCategories = async function (req, res, next) {
   const { userId, role } = req.loggedInUser;
-  const queryData = req.query;
 
-  //place order
-  queryData.userId = userId;
-  queryData.role = role;
-  const details = await NotificationService.fetchNotifications(queryData);
+  //get consultation categories
+  const details = await ConsultationService.consultationCategories();
 
   //response data
   const responseData = {
@@ -26,24 +23,13 @@ export const handleGetNotifications = async function (req, res, next) {
   next();
 };
 
-//--handle update notification settings--//
-export const handleUpdateNotificationSettings = async function (
-  req,
-  res,
-  next,
-) {
+//--handle get available doctors--//
+export const handleGetAvailableDoctors = async function (req, res, next) {
   const { userId, role } = req.loggedInUser;
-  const value = await updateNotificationSettingValidator.validateAsync(
-    req.body,
-    {
-      abortEarly: true,
-    },
-  );
+  const queryData = req.query;
 
-  //update notification settings
-  value.userId = userId;
-  value.role = role;
-  const details = await NotificationService.updateNotificationSettings(value);
+  //get available doctors
+  const details = await ConsultationService.fetchAvailableDoctors(queryData);
 
   //response data
   const responseData = {
@@ -54,6 +40,59 @@ export const handleUpdateNotificationSettings = async function (
   req.statusCode = 1;
   req.message = "success";
   req.data = responseData;
+  req.count = 0;
+  next();
+};
+
+//--handle new consultation booking--//
+export const handleNewConsultationBooking = async function (req, res, next) {
+  const { userId, role } = req.loggedInUser;
+  const value =
+    await consultationValidator.bookConsultationValidator.validateAsync(
+      req.body,
+      {
+        abortEarly: true,
+      },
+    );
+
+  //book consultation
+  value.userId = userId;
+  value.role = role;
+  const details = await ConsultationService.bookNewConsultation(value);
+
+  //response data
+  const responseData = {
+    details: details,
+  };
+
+  req.httpStatus = 200;
+  req.statusCode = 1;
+  req.message = "success";
+  req.data = responseData;
+  req.count = 0;
+  next();
+};
+
+//--update consultation joining status--//
+export const handleConsultationJoiningStatus = async function (req, res, next) {
+  const { userId, role } = req.loggedInUser;
+  const value =
+    await consultationValidator.updateConsultationJoiningValidator.validateAsync(
+      req.body,
+      {
+        abortEarly: true,
+      },
+    );
+
+  //update joining status
+  value.userId = userId;
+  value.role = role;
+  await ConsultationService.updateConsultationJoiningStatus(value);
+
+  req.httpStatus = 200;
+  req.statusCode = 1;
+  req.message = "success";
+  req.data = {};
   req.count = 0;
   next();
 };

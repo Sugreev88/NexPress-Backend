@@ -105,3 +105,12 @@ export const updateNotificationSettings = async (data) => {
     options,
   });
 };
+
+//--get notification settings--//
+export const getNotificationSettings = async (data) => {
+  const { userId } = data;
+  const filter = { userId: userId };
+  return await notificationSettingRepository.findNotificationSetting({
+    filter,
+  });
+};

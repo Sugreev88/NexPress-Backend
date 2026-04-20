@@ -13,6 +13,7 @@ import {
   hashData,
 } from "../auth/auth.helper.js";
 import { userRepository } from "../user/user.repository.js";
+import { registerUserOnAgora } from "./agora.helper.js";
 
 //--register user--//
 export const registerUser = async (data) => {
@@ -23,10 +24,29 @@ export const registerUser = async (data) => {
       data.password = await hashData(password);
 
       //save user
-      await userRepository.createUser(data);
+      const userDetails = await userRepository.createUser(data);
+
+      //register user on agora
+      const userId = userDetails?._id;
+      await agoraRegistartion({ userId });
+
       break;
   }
   return;
+};
+
+//--const register user on agora--//
+const agoraRegistartion = async ({ userId }) => {
+  //register user on agora
+  const agoraUUID = await registerUserOnAgora({
+    _id: userId,
+  });
+
+  //update agora uuid
+  await userRepository.updateUser({
+    filter: { _id: userId },
+    data: { agoraUUID },
+  });
 };
 
 //--user login--//

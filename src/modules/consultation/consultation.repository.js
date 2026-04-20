@@ -1,46 +1,50 @@
-import NotificationModel from "./consultation.model.js";
+import ConsultationModel from "./consultation.model.js";
 import { BaseRepository } from "../../repositories/base.repository.js";
 
-export class NotificationRepository extends BaseRepository {
+export class ConsultationRepository extends BaseRepository {
   constructor() {
-    super(NotificationModel);
+    super(ConsultationModel);
   }
 
-  async insertManyNotification({ data }) {
+  async insertManyConsultation({ data }) {
     return await this.insertMany({ data });
   }
 
-  async createNotification(data) {
+  async createConsultation(data) {
     return await this.create(data);
   }
 
-  async findAndUpdateNotification({ filter, data, options = {} }) {
+  async findAndUpdateConsultation({ filter, data, options = {} }) {
     return await this.findOneAndUpdate({ filter, data, options });
   }
 
-  async updateNotification({ filter, data, options = {} }) {
+  async updateConsultation({ filter, data, options = {} }) {
     return await this.updateOne({ filter, data, options });
   }
 
-  async findNotification({ filter, projection = {}, options = {} }) {
+  async findConsultation({ filter, projection = {}, options = {} }) {
     return await this.findOne({ filter, projection, options });
   }
 
-  async findNotificationById({ id, projection = {}, options = {} }) {
+  async findConsultations({ filter, projection = {}, options = {} }) {
+    return await this.find({ filter, projection, options });
+  }
+
+  async findConsultationById({ id, projection = {}, options = {} }) {
     return await this.findById({ id, projection, options });
   }
 
-  async NotificationExists({ filter }) {
+  async ConsultationExists({ filter }) {
     return await this.exists({ filter });
   }
 
-  async notificationAggregation({ pipeline }) {
+  async consultationAggregation({ pipeline }) {
     return await this.aggregate({ pipeline });
   }
 
-  async updateManyNotifications({ filter, data }) {
+  async updateManyConsultations({ filter, data }) {
     return await this.updateMany({ filter, data });
   }
 }
 
-export const notificationRepository = new NotificationRepository();
+export const consultationRepository = new ConsultationRepository();

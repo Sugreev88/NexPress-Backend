@@ -1,7 +1,7 @@
 import express from "express";
 const router = express.Router();
 
-import * as notificationController from "./consultation.controller.js";
+import * as consultationController from "./consultation.controller.js";
 import { tryCatchHandler } from "../../middleware/tryCatchWrapper.js";
 import { send_Response } from "../../middleware/httpResponse.js";
 import {
@@ -10,28 +10,43 @@ import {
 } from "../../middleware/authMiddleware.js";
 import { USER_ROLES } from "../../constants/index.js";
 
-//--get notifications--//
+//--get consultation categories--//
 router
-  .route("/")
+  .route("/categories")
   .get(
     verifyLogintoken,
-    allowedRoles([
-      USER_ROLES.CUSTOMER,
-      USER_ROLES.PHARMACY,
-      USER_ROLES.DRIVER,
-      USER_ROLES.DOCTOR,
-    ]),
-    tryCatchHandler(notificationController.handleGetNotifications),
+    allowedRoles([USER_ROLES.CUSTOMER]),
+    tryCatchHandler(consultationController.handleGetConsultationCategories),
     send_Response,
   );
 
-//--update notification settings--//
+//--get available doctors--//
 router
-  .route("/time")
+  .route("/doctors")
+  .get(
+    verifyLogintoken,
+    allowedRoles([USER_ROLES.CUSTOMER]),
+    tryCatchHandler(consultationController.handleGetAvailableDoctors),
+    send_Response,
+  );
+
+//--new consultation booking--//
+router
+  .route("/booking")
+  .post(
+    verifyLogintoken,
+    allowedRoles([USER_ROLES.CUSTOMER]),
+    tryCatchHandler(consultationController.handleNewConsultationBooking),
+    send_Response,
+  );
+
+//--update booking join and end time--//
+router
+  .route("/booking/time")
   .put(
     verifyLogintoken,
-    allowedRoles([USER_ROLES.DOCTOR]),
-    tryCatchHandler(notificationController.handleUpdateNotificationSettings),
+    allowedRoles([USER_ROLES.CUSTOMER]),
+    tryCatchHandler(consultationController.handleConsultationJoiningStatus),
     send_Response,
   );
 
