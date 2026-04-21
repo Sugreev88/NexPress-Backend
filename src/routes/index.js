@@ -10,6 +10,7 @@ import slotRoute from "../modules/slot/slot.route.js";
 import consultationRoute from "../modules/consultation/consultation.route.js";
 import prescriptionRoute from "../modules/prescription/prescription.route.js";
 import addressRoute from "../modules/address/address.route.js";
+import cmsRoute from "../modules/cms/cms.route.js";
 
 const initializeRoutes = (app) => {
   const V1_BASE_URL = `/api/v1`;
@@ -40,6 +41,9 @@ const initializeRoutes = (app) => {
 
   //--address routes--//
   app.use(`${V1_BASE_URL}/address`, addressRoute);
+
+  //--cms routes--//
+  app.use(`${V1_BASE_URL}/cms`, cmsRoute);
 
   //--pharmmacy route -//
   app.use(`${V1_BASE_URL}/inventory`, inventoryRoute);

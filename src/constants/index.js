@@ -106,6 +106,14 @@ const ADDRESS_TYPE = {
 };
 const VALID_ADDRESS_TYPE = Object.values(ADDRESS_TYPE);
 
+//--cms type--//
+const CMS_TYPE = {
+  ABOUT_US: 1,
+  TERMS_AND_CONDITIONS: 2,
+  PRIVACY_POLICY: 3,
+};
+const VALID_CMS_TYPE = Object.values(CMS_TYPE);
+
 export {
   VALID_RECORD_STATUS,
   RECORD_STATUS,
@@ -132,4 +140,6 @@ export {
   PRESCRIPTION_SHARE_STATUS,
   VALID_ADDRESS_TYPE,
   ADDRESS_TYPE,
+  VALID_CMS_TYPE,
+  CMS_TYPE,
 };
