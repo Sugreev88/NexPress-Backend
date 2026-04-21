@@ -110,15 +110,38 @@ const responseMessage = ({ title, lang = "en", key }) => {
     invalid_doctor_id: {
       en: "Invalid doctor id",
     },
+    invalid_consultation_id: {
+      en: "Invalid consultation id",
+    },
     slot_unavailable: {
       en: "Slot unavailable",
     },
     new_consultation_booking_notification_title: {
       en: "New Appointment Scheduled",
     },
-
     new_consultation_booking_notification_description: {
       en: "You have a new consultation booking. Review the appointment details and prepare accordingly.",
+    },
+    consultation_cancel_notification_title: {
+      en: "Consultation Cancelled",
+    },
+    consultation_cancel_notification_description: {
+      en: "Your consultation has been cancelled. If you have any questions, please contact support.",
+    },
+    booking_already_cancelled: {
+      en: `Consultation already cancelled`,
+    },
+    completed_booking_cant_cancel: {
+      en: `Completed consultations cannot be cancelled`,
+    },
+    success_cancel_booking: {
+      en: `Consultation successfully cancelled`,
+    },
+    id_req_req_query: {
+      en: `Id required in request query`,
+    },
+    cant_edit_shared_prescription: {
+      en: `You cannot edit a shared prescription.`,
     },
   };
 

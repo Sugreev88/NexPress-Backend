@@ -1,4 +1,3 @@
-import { USER_ROLES } from "../../constants/index.js";
 import { DEFAULT_FILTER } from "../../db/db.defaults.js";
 import { ThrowError } from "../../error/errorHandler.js";
 import { convertToObjectId, getPaginationParams } from "../auth/auth.helper.js";

@@ -3,7 +3,6 @@ import {
   ORDER_STATUS,
   STATUS,
   USER_ROLES,
-  VALID_STATUS,
 } from "../../constants/index.js";
 import { userRepository } from "../user/user.repository.js";
 
@@ -15,8 +14,8 @@ export const fetchHomePageDetails = async (data) => {
     case USER_ROLES.PHARMACY:
       homePageDetails = await fetchPharmacyVendorHomePageDetails({ userId });
       break;
-    case USER_ROLES.SUPERVISOR:
-      return await fetchSupervisorHomePageDetails({ userId });
+    case USER_ROLES.DOCTOR:
+      return await fetchDoctorHomePageDetails({ userId });
       break;
   }
   return homePageDetails;
@@ -273,7 +272,88 @@ export const getEarningDashboard = async (data) => {
   return dashboardDetails;
 };
 
-//--get earning dashboard--//
-const pharmacyEarningDashboard = async (data) => {
+//--fetch doctor home page details--//
+const fetchDoctorHomePageDetails = async (data) => {
   const { userId } = data;
+  const filter = { _id: userId };
+
+  const pipeline = [
+    { $match: filter },
+    {
+      $lookup: {
+        from: "consultations",
+        let: { doctorId: "$_id" }, // array of productIds
+        pipeline: [
+          {
+            $match: {
+              $expr: { $eq: ["$doctorId", "$$doctorId"] }, // match all products
+            },
+          },
+        ],
+        as: "consultationDetails",
+      },
+    },
+    {
+      $addFields: {
+        patientCount: {
+          $size: {
+            $setUnion: [
+              {
+                $map: {
+                  input: "$consultationDetails",
+                  as: "c",
+                  in: {
+                    $toLower: {
+                      $trim: {
+                        input: "$$c.patientDetails.name",
+                      },
+                    },
+                  },
+                },
+              },
+            ],
+          },
+        },
+      },
+    },
+    {
+      $lookup: {
+        from: "notifications",
+        let: { userId: "$_id" }, // array of productIds
+        pipeline: [
+          {
+            $match: {
+              $expr: {
+                $and: [
+                  { $eq: ["$userId", "$$userId"] }, // match all products
+                  { $eq: ["$readStatus", STATUS.FALSE] }, // match all products
+                ],
+              },
+            },
+          },
+        ],
+        as: "notifications",
+      },
+    },
+    {
+      $addFields: {
+        unreadNotificationCount: {
+          $size: {
+            $ifNull: ["$notifications", []],
+          },
+        },
+      },
+    },
+    {
+      $project: {
+        fullName: 1,
+        onlineStatus: 1,
+        consultationDetails: 1,
+        patientCount: 1,
+        unreadNotificationCount: 1,
+      },
+    },
+  ];
+  const homepageDetails = await userRepository.userAggregation({ pipeline });
+  return homepageDetails[0];
 };

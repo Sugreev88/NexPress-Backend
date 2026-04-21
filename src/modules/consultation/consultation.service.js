@@ -1,10 +1,10 @@
-import { response } from "express";
 import {
+  BOOKING_STATUS,
   NOTIFICATION_TYPES,
   STATUS,
   USER_ROLES,
 } from "../../constants/index.js";
-import { DEFAULT_FILTER, DEFAULT_PROJECTION } from "../../db/db.defaults.js";
+import { DEFAULT_FILTER } from "../../db/db.defaults.js";
 import { ThrowError } from "../../error/errorHandler.js";
 import { generateAgoraChannelName } from "../auth/agora.helper.js";
 import {
@@ -38,7 +38,7 @@ export const consultationCategories = async () => {
 
 //--fetch available doctors--//
 export const fetchAvailableDoctors = async (data) => {
-  const { id, userId, search } = data;
+  const { id, search } = data;
 
   //get pagination params
   const { limitNumber, skip } = getPaginationParams(data);
@@ -217,6 +217,8 @@ export const bookNewConsultation = async (data) => {
 
   //add booking data
   data.agoraChannelName = agoraChannelName;
+  data.doctorId = doctorId;
+  data.bookedSlotId = availableSlotId;
   data.paymentDetails = { amount: consultationFee };
   const bookingData = await consultationRepository.createConsultation(data);
 
@@ -263,59 +265,279 @@ export const updateConsultationJoiningStatus = async ({
   status,
   consultationId,
 }) => {
-  const filter = { _id: consultationId };
+  const filter = {
+    _id: consultationId,
+    ...(role === USER_ROLES.CUSTOMER
+      ? { userId: userId }
+      : { doctorId: userId }),
+  };
 
+  //fetch consultation details
   const consultationDetails = await consultationRepository.findConsultation({
     filter,
   });
-  console.log(consultationDetails);
+  if (!consultationDetails) ThrowError(`invalid_consultation_id`);
+  const joiningDetails = consultationDetails?.joiningDetails;
+  const joiningDetailsExists = joiningDetails.filter((e) => e.role === role);
 
-  if (status) {
-    const joiningDetails = consultationDetails?.joiningDetails;
-    const joiningDetailsExists = joiningDetails.filter((e) => {
-      e.role === role;
-    });
-    const dataToUpdate = {
-      $push: {
-        joiningDetails: {
-          role: role,
-          joinTime: new Date(),
+  //dynamically set time key according to status
+  let timeKey;
+  if (status === STATUS.TRUE) {
+    timeKey = "joinTime";
+  } else {
+    timeKey = "endTime";
+  }
+
+  if (joiningDetailsExists.length === 0) {
+    //add joining details if not exists
+    await consultationRepository.updateConsultation({
+      filter,
+      data: {
+        $push: {
+          joiningDetails: {
+            role: role,
+            [timeKey]: new Date(),
+          },
         },
       },
-    };
-    if (joiningDetailsExists.length === 0) {
-      await consultationRepository.updateConsultation({
-        filter,
-        data: {
-          $push: {
-            joiningDetails: {
-              role: role,
-              joinTime: new Date(),
+    });
+  } else {
+    //update time if exists
+    await consultationRepository.updateConsultation({
+      filter: {
+        _id: consultationId,
+        "joiningDetails.role": role,
+      },
+      data: {
+        $set: {
+          [`joiningDetails.$.${timeKey}`]: new Date(),
+        },
+      },
+    });
+  }
+};
+
+//--fetch all appointments--//
+export const fetchAppointments = async (data) => {
+  const { role } = data;
+  let appointments;
+  switch (role) {
+    case USER_ROLES.CUSTOMER:
+      appointments = await fetchCustomerAppointments(data);
+      break;
+    case USER_ROLES.DOCTOR:
+      appointments = await fetchDoctorAppointments(data);
+      break;
+  }
+  return { appointments };
+};
+
+//--fetch customer appointments--//
+export const fetchCustomerAppointments = async (data) => {
+  const { id, userId, bookingStatus } = data;
+
+  //get pagination params
+  const { limitNumber, skip } = getPaginationParams(data);
+
+  const filter = {
+    ...(id ? { _id: convertToObjectId(id) } : {}),
+    ...(bookingStatus ? { bookingStatus: Number(bookingStatus) } : {}),
+    userId: userId,
+  };
+  const pipeline = [
+    { $match: filter },
+    {
+      $lookup: {
+        from: "users",
+        let: { userId: "$doctorId" },
+        pipeline: [
+          {
+            $match: {
+              $expr: { $eq: ["$_id", "$$userId"] },
             },
           },
-        },
-      });
-    } else {
-      const result = await consultationRepository.updateConsultation({
-        filter: {
-          _id: consultationId,
-          "joiningDetails.role": role,
-        },
-        data: {
-          $set: {
-            "joiningDetails.$.joinTime": joinTime,
+          {
+            $project: {
+              fullName: 1,
+              specialization: 1,
+              experience: 1,
+              photo: 1,
+            },
+          },
+        ],
+        as: "doctorDetails",
+      },
+    },
+    {
+      $unwind: {
+        path: "$doctorDetails",
+        preserveNullAndEmptyArrays: true,
+      },
+    },
+    {
+      $addFields: {
+        timeDiff: {
+          $abs: {
+            $subtract: ["$slot.from", new Date()],
           },
         },
-      });
-    }
-  } else {
+      },
+    },
+    {
+      $sort: {
+        timeDiff: 1, // ✅ closest to now first
+      },
+    },
+    { $skip: skip },
+    { $limit: limitNumber },
+  ];
+
+  //fetch details and count
+  const details = await consultationRepository.consultationAggregation({
+    pipeline,
+  });
+
+  return id ? details[0] : details;
+};
+
+//--fetch doctor appointments--//
+export const fetchDoctorAppointments = async (data) => {
+  const { id, userId, bookingStatus } = data;
+
+  //get pagination params
+  const { limitNumber, skip } = getPaginationParams(data);
+
+  const filter = {
+    ...(id ? { _id: convertToObjectId(id) } : {}),
+    ...(bookingStatus ? { bookingStatus: Number(bookingStatus) } : {}),
+    doctorId: userId,
+  };
+  const pipeline = [
+    { $match: filter },
+    {
+      $lookup: {
+        from: "users",
+        let: { userId: "$userId" },
+        pipeline: [
+          {
+            $match: {
+              $expr: { $eq: ["$_id", "$$userId"] },
+            },
+          },
+          {
+            $project: {
+              fullName: 1,
+              photo: 1,
+              age: 1,
+              customUserId: 1,
+            },
+          },
+        ],
+        as: "patientDetails",
+      },
+    },
+    {
+      $unwind: {
+        path: "$patientDetails",
+        preserveNullAndEmptyArrays: true,
+      },
+    },
+    {
+      $addFields: {
+        timeDiff: {
+          $abs: {
+            $subtract: ["$slot.from", new Date()],
+          },
+        },
+      },
+    },
+    {
+      $sort: {
+        timeDiff: 1, // ✅ closest to now first
+      },
+    },
+    { $skip: skip },
+    { $limit: limitNumber },
+  ];
+
+  //fetch details and count
+  const details = await consultationRepository.consultationAggregation({
+    pipeline,
+  });
+
+  return id ? details[0] : details;
+};
+
+//--cancel consultation--//
+export const cancelConsultation = async (data) => {
+  const { id, role, userId } = data;
+  const consultationId = id;
+
+  //fetch consultation details
+  const consultationDetails = await consultationRepository.findConsultation({
+    filter: {
+      _id: consultationId,
+      ...(role === USER_ROLES.CUSTOMER
+        ? { userId: userId }
+        : { doctorId: userId }),
+    },
+  });
+  if (!consultationDetails) ThrowError(`invalid_consultation_id`);
+  const previousBookingStatus = consultationDetails?.bookingStatus;
+  const bookedSlotId = consultationDetails?.slot?.bookedSlotId;
+  const doctorId = consultationDetails?.doctorId;
+  const customerId = consultationDetails?.userId;
+
+  //check booking already cancelled or not
+  if (previousBookingStatus === BOOKING_STATUS.CANCEL) {
+    ThrowError(`booking_already_cancelled`);
   }
-  // const dataToUpdate = {
-  //   role: role,
-  //   joinTime: new Date(),
-  // };
-  // return await consultationRepository.updateConsultation({
-  //   filter,
-  //   data: dataToUpdate,
-  // });
+
+  //completed booking cant be cancelled
+  if (previousBookingStatus === BOOKING_STATUS.COMPLETED) {
+    ThrowError(`completed_booking_cant_cancel`);
+  }
+
+  //remove booked slot
+  await updateBookedSlot({
+    availableSlotId: bookedSlotId,
+    doctorId,
+    userId: customerId,
+    consultationId: consultationId,
+    isBooking: 0,
+  });
+
+  //update booking status
+  await consultationRepository.updateConsultation({
+    filter: { _id: consultationId },
+    data: {
+      bookingStatus: BOOKING_STATUS.CANCEL,
+    },
+  });
+
+  //send notification
+  await sendCancelBookingNotification({ userId: customerId, consultationId });
+  return;
+};
+
+//--send cancel booking notification--//
+const sendCancelBookingNotification = async ({ userId, consultationId }) => {
+  //send notification
+  await sendPushNotification({
+    users: [userId],
+    title: responseMessage({
+      title: `consultation_cancel_notification_title`,
+    }),
+    description: responseMessage({
+      title: `consultation_cancel_notification_description`,
+    }),
+    notificationType: NOTIFICATION_TYPES.ORDER_STATUS_UPDATE,
+    notificationData: { consultationId: consultationId },
+  });
+  return;
+};
+
+//--add presctiption--//
+export const addPrescription = async (data) => {
+  const { consultationId } = data;
 };

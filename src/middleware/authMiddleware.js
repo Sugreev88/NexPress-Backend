@@ -50,4 +50,14 @@ const allowedRoles = (roles = []) => {
   };
 };
 
-export { verifyLogintoken, verifyOtpToken, allowedRoles };
+//--check id is coming in request query or not--//
+const isIdExistsInReqQuery = tryCatchHandler(async (req, res, next) => {
+  const { id } = req.query;
+  if (!id) {
+    ThrowError(`id_req_req_query`);
+  } else {
+    next();
+  }
+});
+
+export { verifyLogintoken, verifyOtpToken, allowedRoles, isIdExistsInReqQuery };

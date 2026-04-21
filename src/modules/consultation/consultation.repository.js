@@ -34,7 +34,7 @@ export class ConsultationRepository extends BaseRepository {
     return await this.findById({ id, projection, options });
   }
 
-  async ConsultationExists({ filter }) {
+  async consultationExists({ filter }) {
     return await this.exists({ filter });
   }
 

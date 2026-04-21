@@ -24,6 +24,13 @@ const UserSchema = new mongoose.Schema(
     phone: {
       type: Number,
     },
+    age: {
+      type: Number,
+    },
+    photo: {
+      type: String,
+      trim: true,
+    },
     email: {
       type: String,
       trim: true,
@@ -75,6 +82,10 @@ const UserSchema = new mongoose.Schema(
       trim: true,
     },
     agoraUUID: {
+      type: String,
+      trim: true,
+    },
+    customUserId: {
       type: String,
       trim: true,
     },

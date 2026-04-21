@@ -40,9 +40,8 @@ const ConsulatationSchema = new mongoose.Schema(
     slot: {
       from: Date,
       to: Date,
+      bookedSlotId: mongoose.Schema.Types.ObjectId,
     },
-    patientDetails: PatientDetailsSchema,
-    paymentDetails: PaymentDetailsSchema,
     symptoms: {
       type: String,
     },
@@ -60,7 +59,12 @@ const ConsulatationSchema = new mongoose.Schema(
         type: String,
       },
     ],
+    patientDetails: PatientDetailsSchema,
+    paymentDetails: PaymentDetailsSchema,
     joiningDetails: [JoiningDetailsSchema],
+    doctorId: {
+      type: mongoose.Schema.Types.ObjectId,
+    },
     userId: {
       required: true,
       type: mongoose.Schema.Types.ObjectId,

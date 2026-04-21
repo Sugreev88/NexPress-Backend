@@ -2,3 +2,4 @@ z.js
 node_modules
 .env
 task.txt
+eslint.config.js
