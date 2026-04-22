@@ -143,6 +143,18 @@ const responseMessage = ({ title, lang = "en", key }) => {
     cant_edit_shared_prescription: {
       en: `You cannot edit a shared prescription.`,
     },
+    admin_not_exists: {
+      en: `Admin not exists`,
+    },
+    invalid_cat_id: {
+      en: `Invalid category id`,
+    },
+    invalid_sub_cat_id: {
+      en: `Invalid sub category id`,
+    },
+    profile_setup_incomplete_for_online: {
+      en: "Your profile setup is incomplete. Please complete it to go online.",
+    },
   };
 
   if (!messages[title]) {

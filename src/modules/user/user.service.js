@@ -1,12 +1,14 @@
-import { USER_ROLES } from "../../constants/index.js";
+import { STATUS, USER_ROLES } from "../../constants/index.js";
 import { userRepository } from "./user.repository.js";
 import { doctorProfileRepository } from "./doctor/doctor-profile.repository.js";
 import { driverProfileRepository } from "./driver/driver-profile.repository.js";
 import { pharmacyRepository } from "./pharmacy/pharmacy-profile.repository.js";
+import { ThrowError } from "../../error/errorHandler.js";
+import { fetchSubCategoryDetails } from "../vehicle-sub-category/vehicle-sub-category.service.js";
 
 //--update profile--//
 export const updateProfile = async (data) => {
-  const { role, step, userId } = data;
+  const { role } = data;
   let updatedDetails;
   switch (role) {
     case USER_ROLES.DRIVER:
@@ -55,6 +57,7 @@ const registerDoctorProfile = async (data) => {
 //--register driver profile--//
 const registerDriverProfile = async (data) => {
   const { step, userId, personalDetails, professionalInfo, carInfo } = data;
+  const { vehicleSubCategoryId, vehicleCategoryId } = carInfo;
   let updatedDetails;
   if (step === 1) {
     const filter = { _id: userId };
@@ -66,6 +69,14 @@ const registerDriverProfile = async (data) => {
       options,
     });
   } else {
+    if (step === 3) {
+      const subCategoryDetails = await fetchSubCategoryDetails({
+        subCategoryId: vehicleSubCategoryId,
+        categoryId: vehicleCategoryId,
+      });
+      if (!subCategoryDetails) ThrowError(`invalid_sub_cat_id`);
+    }
+
     const filter = { userId: userId };
     const dataToAdd = {
       carInfo,
@@ -77,8 +88,24 @@ const registerDriverProfile = async (data) => {
       data: dataToAdd,
       options,
     });
+
+    //mark profile setup as complete
+    if (step === 3) {
+      await markProfileSetupComplete({ userId });
+    }
   }
   return updatedDetails;
+};
+
+//--mark profile setup as complete--//
+const markProfileSetupComplete = async ({ userId }) => {
+  const filter = { _id: userId };
+  const dataToAdd = { profileSetupStatus: STATUS.TRUE };
+  await userRepository.updateOne({
+    filter: filter,
+    data: dataToAdd,
+  });
+  return;
 };
 
 //--register pharmacy profile--//
@@ -111,10 +138,52 @@ const registerPharmacyProfile = async (data) => {
   return updatedDetails;
 };
 
-//--update user onine status--//
+//--update user online status--//
 export const updateUserOnlineStatus = async (data) => {
+  const { role } = data;
+  let updatedDetails;
+  switch (role) {
+    case USER_ROLES.DOCTOR:
+      updatedDetails = await updateDoctorOnlineStatus(data);
+      break;
+    case USER_ROLES.DRIVER:
+      updatedDetails = await updateDriverOnlineStatus(data);
+      break;
+  }
+  return updatedDetails;
+};
+
+//--update doctor online status--//
+export const updateDoctorOnlineStatus = async (data) => {
   const { userId, onlineStatus } = data;
   const filter = { _id: userId };
   const dataToUpdate = { onlineStatus };
+
+  //check profile completion status
+  const profileSetupStaus = await profileCompletionStatus({ userId });
+  if (!profileSetupStaus) ThrowError(`profile_setup_incomplete_for_online`);
+
   return await userRepository.updateUser({ filter, data: dataToUpdate });
+};
+
+//--update driver online status--//
+export const updateDriverOnlineStatus = async (data) => {
+  const { userId, onlineStatus } = data;
+  const filter = { _id: userId };
+  const dataToUpdate = { onlineStatus };
+
+  //check profile completion status
+  const profileSetupStaus = await profileCompletionStatus({ userId });
+  if (!profileSetupStaus) ThrowError(`profile_setup_incomplete_for_online`);
+
+  return await userRepository.updateUser({ filter, data: dataToUpdate });
+};
+
+//--find profile setup status--//
+const profileCompletionStatus = async ({ userId }) => {
+  const userDetails = await userRepository.findUser({
+    filter: { _id: userId },
+    projection: { profileSetupStatus: 1 },
+  });
+  return userDetails?.profileSetupStatus;
 };

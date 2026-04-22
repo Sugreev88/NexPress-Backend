@@ -6,6 +6,15 @@ import {
   VALID_USER_ROLES,
 } from "../../constants/index.js";
 
+//--admin login validator--//
+const adminloginValidator = Joi.object({
+  email: Joi.string().email().trim().required(),
+  password: Joi.string().trim().required(),
+  role: Joi.number()
+    .valid(...VALID_USER_ROLES)
+    .required(),
+});
+
 //--register user validator--//
 const registerUserValidator = Joi.object({
   fullName: Joi.string().required().trim(),
@@ -123,4 +132,5 @@ export {
   registerUserValidator,
   loginUserValidator,
   vendorloginValidator,
+  adminloginValidator,
 };

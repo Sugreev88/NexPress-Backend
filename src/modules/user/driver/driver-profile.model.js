@@ -40,12 +40,15 @@ const CarInfoSchema = new mongoose.Schema({
     type: String,
     trim: true,
   },
+  vehicleCategoryId: { type: mongoose.Schema.Types.ObjectId },
+  vehicleSubCategoryId: { type: mongoose.Schema.Types.ObjectId },
 });
 
 const DriverProfileSchema = new mongoose.Schema(
   {
     professionalInfo: ProfessionalInfoSchema,
     carInfo: CarInfoSchema,
+    userId: mongoose.Schema.Types.ObjectId,
   },
   { timestamps: true },
 );

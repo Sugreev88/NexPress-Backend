@@ -65,6 +65,10 @@ export const userLogin = async (data) => {
       }
       break;
 
+    case USER_ROLES.ADMIN:
+      loginDetails.loginToken = await adminLogin(data);
+      break;
+
     default: // for any vendor role
       //register unregistered user
       await registerUnregisterUser(data);
@@ -73,6 +77,31 @@ export const userLogin = async (data) => {
   }
 
   return loginDetails;
+};
+
+//--admin login--//
+export const adminLogin = async (data) => {
+  const { password, email } = data;
+
+  //find admin details
+  const adminDetails = await userRepository.findUser({
+    filter: {
+      email: email,
+      role: USER_ROLES.ADMIN,
+    },
+  });
+  if (!adminDetails) ThrowError(`admin_not_exists`);
+
+  //compare password
+  const isValidPassword = await compareHashedData(
+    adminDetails?.password,
+    password,
+  );
+  if (!isValidPassword) ThrowError(`invalid_pass`);
+
+  //generate jwt token
+  const loginToken = generate_Login_JWT_Token(adminDetails?._id);
+  return loginToken;
 };
 
 //--register user if not registered--//

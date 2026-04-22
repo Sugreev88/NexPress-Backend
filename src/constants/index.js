@@ -114,6 +114,21 @@ const CMS_TYPE = {
 };
 const VALID_CMS_TYPE = Object.values(CMS_TYPE);
 
+//--Ride type--//
+const RIDE_TYPE = {
+  NOW: 1,
+  LATER: 2,
+};
+const VALID_RIDE_TYPE = Object.values(RIDE_TYPE);
+
+//--Ride type--//
+const VEHICLE_TYPE = {
+  CAR: 1,
+  BIKE: 2,
+  AUTO: 3,
+};
+const VALID_VEHICLE_TYPE = Object.values(VEHICLE_TYPE);
+
 export {
   VALID_RECORD_STATUS,
   RECORD_STATUS,
@@ -142,4 +157,8 @@ export {
   ADDRESS_TYPE,
   VALID_CMS_TYPE,
   CMS_TYPE,
+  VALID_RIDE_TYPE,
+  RIDE_TYPE,
+  VALID_VEHICLE_TYPE,
+  VEHICLE_TYPE,
 };

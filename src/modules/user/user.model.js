@@ -72,6 +72,11 @@ const UserSchema = new mongoose.Schema(
       enum: VALID_STATUS,
       default: STATUS.FALSE,
     },
+    profileSetupStatus: {
+      type: Number,
+      enum: VALID_STATUS,
+      default: STATUS.FALSE,
+    },
     recordStatus: {
       type: Number,
       enum: VALID_RECORD_STATUS,

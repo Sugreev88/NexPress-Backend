@@ -1,5 +1,3 @@
-import { USER_ROLES } from "../../constants/index.js";
-import { ThrowError } from "../../error/errorHandler.js";
 import * as cartValidator from "./cart.validation.js";
 import * as cartService from "./cart.service.js";
 

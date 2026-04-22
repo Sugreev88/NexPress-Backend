@@ -25,7 +25,7 @@ router
   .route("/online-status")
   .put(
     verifyLogintoken,
-    allowedRoles([USER_ROLES.DOCTOR]),
+    allowedRoles([USER_ROLES.DOCTOR, USER_ROLES.DRIVER]),
     tryCatchHandler(authController.handleUserOnlineStatus),
     send_Response,
   );

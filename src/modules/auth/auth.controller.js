@@ -58,6 +58,12 @@ export const handleUserLogin = async function (req, res, next) {
       });
       break;
 
+    case USER_ROLES.ADMIN:
+      value = await authValidator.adminloginValidator.validateAsync(req.body, {
+        abortEarly: true,
+      });
+      break;
+
     default:
       ThrowError(`invalid_role`);
       break;

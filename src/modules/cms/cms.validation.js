@@ -31,13 +31,13 @@ const cmsValidator = Joi.object({
 });
 
 //--add contact us Validator--//
-// const addContactUsValidator = Joi.object({
-//   name: Joi.string().required().trim(),
-//   topic: Joi.string().required().trim(),
-//   description: Joi.string().required().trim(),
-// });
+const addContactUsValidator = Joi.object({
+  name: Joi.string().required().trim(),
+  email: Joi.string().email().trim().required(),
+  message: Joi.string().required().trim(),
+});
 
-// //--reply contact us Validator--//
+//--reply contact us Validator--//
 // const replyContactUsValidator = Joi.object({
 //   message: Joi.string().required().trim(),
 //   id: Joi.string().required().trim(),
@@ -47,6 +47,6 @@ export {
   addFaqValidator,
   updateFaqValidator,
   cmsValidator,
-  // addContactUsValidator,
+  addContactUsValidator,
   // replyContactUsValidator,
 };

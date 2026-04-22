@@ -42,8 +42,8 @@ const updateDriverProfileValidator = Joi.object({
     countryCode: Joi.string().required().trim(),
     phone: Joi.number().required().positive().strict(),
     email: Joi.string().email().required().trim(),
-    city: Joi.string().email().required().trim(),
-    state: Joi.string().email().required().trim(),
+    city: Joi.string().required().trim(),
+    state: Joi.string().required().trim(),
     zipcode: Joi.number().required().positive().strict(),
   }).when("step", {
     is: 1,
@@ -53,7 +53,7 @@ const updateDriverProfileValidator = Joi.object({
   professionalInfo: Joi.object({
     license: Joi.string().required().trim(),
     otherDocuments: Joi.string().required().trim(),
-    experience: Joi.number().positive(),
+    experience: Joi.number().positive().required(),
     bio: Joi.string().required().trim(),
   }).when("step", {
     is: 2,
@@ -65,9 +65,9 @@ const updateDriverProfileValidator = Joi.object({
       .items(Joi.string().required().trim())
       .required()
       .min(1),
+    vehicleCategoryId: Joi.string().required().trim(),
+    vehicleSubCategoryId: Joi.string().required().trim(),
     carName: Joi.string().required().trim(),
-    carType: Joi.string().required().trim(),
-    seatingCapacity: Joi.number().required().positive(),
     carNumber: Joi.string().required().trim(),
   }).when("step", {
     is: 3,

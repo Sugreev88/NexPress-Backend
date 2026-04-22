@@ -11,6 +11,10 @@ import consultationRoute from "../modules/consultation/consultation.route.js";
 import prescriptionRoute from "../modules/prescription/prescription.route.js";
 import addressRoute from "../modules/address/address.route.js";
 import cmsRoute from "../modules/cms/cms.route.js";
+import tripRoute from "../modules/trip/trip.route.js";
+import vehicleCategoryRoute from "../modules/vehicle-category/vehicle-category.route.js";
+import vehicleSubCategoryRoute from "../modules/vehicle-sub-category/vehicle-sub-category.route.js";
+import fareRulesRoute from "../modules/fare-rules/fare-rules.route.js";
 
 const initializeRoutes = (app) => {
   const V1_BASE_URL = `/api/v1`;
@@ -45,10 +49,18 @@ const initializeRoutes = (app) => {
   //--cms routes--//
   app.use(`${V1_BASE_URL}/cms`, cmsRoute);
 
+  //--cms routes--//
+  app.use(`${V1_BASE_URL}/trip`, tripRoute);
+
   //--pharmmacy route -//
   app.use(`${V1_BASE_URL}/inventory`, inventoryRoute);
   app.use(`${V1_BASE_URL}/cart`, cartRoute);
   app.use(`${V1_BASE_URL}/order`, orderRoute);
+
+  //
+  app.use(`${V1_BASE_URL}/vehicle-category`, vehicleCategoryRoute);
+  app.use(`${V1_BASE_URL}/vehicle-sub-category`, vehicleSubCategoryRoute);
+  app.use(`${V1_BASE_URL}/fare-rules`, fareRulesRoute);
 };
 
 export { initializeRoutes };
