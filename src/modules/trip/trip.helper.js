@@ -16,6 +16,7 @@ export const calculateFare = async (data) => {
     dropOffLocation,
   );
   const tripDistance = routeDetails?.distance || 0;
+  const tripDuration = routeDetails?.durationInMin || 0;
   const totalDistanceFare = tripDistance * perKmFare;
   const trafficSurge =
     (routeDetails?.durationInTrafficInMin || 0) * trafficSurgePerMin;
@@ -24,7 +25,7 @@ export const calculateFare = async (data) => {
   const fareDetails = {
     fare: Number(finalFare?.toFixed(2)),
     distance: tripDistance,
-    routeDetails,
+    tripDuration: tripDuration,
   };
   return fareDetails;
 };

@@ -187,3 +187,22 @@ const profileCompletionStatus = async ({ userId }) => {
   });
   return userDetails?.profileSetupStatus;
 };
+
+//--update socket id--//
+export const updateSocketConnectionId = async ({ userId, socketId }) => {
+  const filter = { _id: userId };
+  await userRepository.updateUser({ filter, data: { socketId: socketId } });
+  return;
+};
+
+//--update user location--//
+export const updateUserLocation = async (data) => {
+  const { latitude, longitude, userId } = data;
+  const pinpoint = {
+    type: "Point",
+    coordinates: [longitude, latitude],
+  };
+  const filter = { _id: userId };
+  const dataToUpdate = { latitude, longitude, pinpoint };
+  return await userRepository.updateUser({ filter, data: dataToUpdate });
+};

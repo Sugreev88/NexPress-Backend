@@ -1,4 +1,6 @@
+import { getIO } from "../../core/socket/socket.js";
 import { fetchFareRule } from "../fare-rules/fare-rules.service.js";
+import { fetchSubCategoryDetails } from "../vehicle-sub-category/vehicle-sub-category.service.js";
 import { calculateFare } from "./trip.helper.js";
 import { tripRepository } from "./trip.repository.js";
 
@@ -19,11 +21,20 @@ export const fetchTripDetails = async ({ userId }) => {
 //--get fare--//
 export const getTripFare = async (data) => {
   const { subCategoryId, pickupLocation, dropOffLocation } = data;
-  const fareRules = await fetchFareRule({ subCategoryId });
+
+  //fetch fare rules and sub category details
+  const [fareRules, subCategoryDetails] = await Promise.all([
+    fetchFareRule({ subCategoryId }),
+    fetchSubCategoryDetails({ subCategoryId }),
+  ]);
+  const seatingCapacity = subCategoryDetails?.seatingCapacity;
+
+  //calculate fare
   const fareDetails = await calculateFare({
     pickupLocation,
     dropOffLocation,
     fareRules,
   });
+  fareDetails.seatingCapacity = seatingCapacity;
   return fareDetails;
 };

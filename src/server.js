@@ -6,7 +6,7 @@ import http from "http";
 import { globalErrorHandler } from "./middleware/globalErrorHandler.js";
 import { handle_InvalidRoute } from "./middleware/invalidRouteHandler.js";
 import { logsHandler } from "./middleware/logsHandler.js";
-import * as db from "./config/db.js";
+import * as db from "./core/db/db.js";
 import { initializeRoutes } from "./routes/index.js";
 const { ENVIRONMENT, P_KEY_PATH, C_PATH } = process.env;
 

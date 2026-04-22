@@ -14,10 +14,14 @@ const locationSchema = Joi.object({
 
 //--add trip validator--//
 const addTripValidator = Joi.object({
-  accountHolderName: Joi.string().required().trim(),
-  accountNumber: Joi.number().required().strict(),
-  ifscCode: Joi.string().required().trim(),
-  upiId: Joi.string().required().trim(),
+  fareDetails: Joi.object({
+    fare: Joi.number().required().strict().positive(),
+    distance: Joi.number().required().strict().positive(),
+    tripDuration: Joi.number().required().strict().positive(),
+  }),
+  subCategoryId: Joi.string().required().trim(),
+  pickupLocation: locationSchema.required(),
+  dropOffLocation: locationSchema.required(),
 }).required();
 
 //--calculate trip validator--//

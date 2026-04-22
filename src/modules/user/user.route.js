@@ -30,4 +30,14 @@ router
     send_Response,
   );
 
+//--update user location--//
+router
+  .route("/location")
+  .put(
+    verifyLogintoken,
+    allowedRoles([USER_ROLES.DRIVER]),
+    tryCatchHandler(authController.handleUserLocation),
+    send_Response,
+  );
+
 export default router;

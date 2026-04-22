@@ -81,3 +81,27 @@ export const handleUserOnlineStatus = async function (req, res, next) {
   req.count = 0;
   next();
 };
+
+//--handle user location--//
+export const handleUserLocation = async function (req, res, next) {
+  const { userId, role } = req.loggedInUser;
+  //validate incoming data
+  const value = await userValidator.updateUserLocationValidator.validateAsync(
+    req.body,
+    {
+      abortEarly: true,
+    },
+  );
+
+  //update online status
+  value.userId = userId;
+  value.role = role;
+  await userService.updateUserLocation(value);
+
+  req.httpStatus = 200;
+  req.statusCode = 1;
+  req.message = "success";
+  req.data = {};
+  req.count = 0;
+  next();
+};

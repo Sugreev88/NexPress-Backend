@@ -67,6 +67,22 @@ const UserSchema = new mongoose.Schema(
       enum: VALID_USER_ROLES,
       required: true,
     },
+    pinpoint: {
+      type: {
+        type: String,
+        enum: ["Point"],
+        default: "Point",
+      },
+      coordinates: {
+        type: [Number], // [longitude, latitude]
+      },
+    },
+    latitude: {
+      type: Number,
+    },
+    longitude: {
+      type: Number,
+    },
     onlineStatus: {
       type: Number,
       enum: VALID_STATUS,
@@ -90,6 +106,9 @@ const UserSchema = new mongoose.Schema(
       type: String,
       trim: true,
     },
+    socketId: {
+      type: String,
+    },
     customUserId: {
       type: String,
       trim: true,
@@ -100,6 +119,8 @@ const UserSchema = new mongoose.Schema(
   },
   { timestamps: true },
 );
+
+UserSchema.index({ pinpoint: "2dsphere" });
 
 //index for unique email and role
 UserSchema.index(

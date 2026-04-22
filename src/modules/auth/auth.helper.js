@@ -147,3 +147,9 @@ export const checkRoleExists = (req) => {
   const role = req.body?.role;
   if (!role) ThrowError(`role_is_required`);
 };
+
+//--extract user id from jwt token--//
+export const extractUserIdFromJwtToken = (token) => {
+  const decoded = jwt.verify(token, SECRET_JWT);
+  return decoded?._id;
+};
