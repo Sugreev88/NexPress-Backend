@@ -73,6 +73,7 @@ export const handleUserLogin = async function (req, res, next) {
   //response data
   const responseData = {
     details: details,
+    loginVia: value?.loginVia,
   };
 
   req.httpStatus = 200;
