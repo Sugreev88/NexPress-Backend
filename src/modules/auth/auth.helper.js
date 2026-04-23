@@ -98,10 +98,11 @@ export const extractJwtTokenData = (req) => {
 };
 
 //--generate otp verififcation jwt token--//
-export function generateOtpVerificationJwtToken() {
+export function generateOtpVerificationJwtToken(tokenType) {
   return jwt.sign(
     {
       id: uuidv4(), // unique token ID
+      ...(tokenType ? { type: tokenType } : {}),
     },
     SECRET_JWT,
     {

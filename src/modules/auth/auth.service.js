@@ -1,6 +1,7 @@
 import { DEFAULT_FILTER } from "../../db/db.defaults.js";
 import { ThrowError } from "../../error/errorHandler.js";
 import {
+  JWT_TOKEN_TYPE,
   LOGIN_TYPE,
   RECORD_STATUS,
   USER_ROLES,
@@ -181,8 +182,8 @@ const fetchUserDetailsByEmail = async ({ email, role }) => {
 };
 
 //--save and generate otp verification token--//
-const generateOtpVerificationToken = async ({ userId }) => {
-  const otpVerificationToken = generateOtpVerificationJwtToken();
+const generateOtpVerificationToken = async ({ userId, tokenType }) => {
+  const otpVerificationToken = generateOtpVerificationJwtToken(tokenType);
   const { otp, hashedOtp } = await generateOtp();
   const filter = { _id: userId, ...DEFAULT_FILTER };
   const dataToUpdate = {
@@ -296,4 +297,39 @@ export const checkUserExists = async ({ userId, role }) => {
     recordStatus: RECORD_STATUS.ACTIVE,
   };
   return await userRepository.userExists({ filter });
+};
+
+//--forgot password--//
+export const forgotPassword = async (data) => {
+  const { role, resetPasswordVia, countryCode, phone, email } = data;
+
+  let filter;
+  if (resetPasswordVia === LOGIN_TYPE.PHONE) {
+    filter = {
+      role: role,
+      countryCode: countryCode,
+      phone: phone,
+      ...DEFAULT_FILTER,
+    };
+  } else if (resetPasswordVia === LOGIN_TYPE.EMAIL) {
+    filter = { role: role, email: email, ...DEFAULT_FILTER };
+  }
+  const userDetails = await userRepository.findUser({
+    filter,
+    projection: { _id: 1 },
+  });
+  return await generateOtpVerificationToken({
+    userId: userDetails,
+    tokenType: JWT_TOKEN_TYPE.FORGOT_PASSWORD_OTP_VERIFICATION,
+  });
+};
+
+//--reset password--//
+export const resetPassword = async (data) => {
+  const { userId, password } = data;
+  const hasedPassword = await hashData(password);
+
+  const filter = { _id: userId };
+  const dataToUpdate = { password: hasedPassword };
+  return await userRepository.updateUser({ filter, data: dataToUpdate });
 };

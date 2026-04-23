@@ -129,6 +129,13 @@ const VEHICLE_TYPE = {
 };
 const VALID_VEHICLE_TYPE = Object.values(VEHICLE_TYPE);
 
+//--jwt token type--//
+const JWT_TOKEN_TYPE = {
+  LOGIN: 1,
+  FORGOT_PASSWORD_OTP_VERIFICATION: 2,
+  LOGIN_OTP_VERIFICATION: 3,
+};
+
 export {
   VALID_RECORD_STATUS,
   RECORD_STATUS,
@@ -161,4 +168,5 @@ export {
   RIDE_TYPE,
   VALID_VEHICLE_TYPE,
   VEHICLE_TYPE,
+  JWT_TOKEN_TYPE,
 };

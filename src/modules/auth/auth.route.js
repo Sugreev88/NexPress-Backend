@@ -19,6 +19,11 @@ router
   .route("/login")
   .post(tryCatchHandler(authController.handleUserLogin), send_Response);
 
+//--user forgot password--//
+router
+  .route("/forgot-password")
+  .post(tryCatchHandler(authController.handleForgotPassword), send_Response);
+
 //--verify login otp--//
 router
   .route("/login-otp-verify")
@@ -52,6 +57,15 @@ router
   .patch(
     verifyLogintoken,
     tryCatchHandler(authController.handleFcmTokenUpdate),
+    send_Response,
+  );
+
+//--reset password--//
+router
+  .route("/reset-password")
+  .patch(
+    verifyLogintoken,
+    tryCatchHandler(authController.handleResetPassword),
     send_Response,
   );
 

@@ -139,3 +139,47 @@ export const handleFcmTokenUpdate = async function (req, res, next) {
   req.count = 0;
   next();
 };
+
+//--handle user registartion--//
+export const handleForgotPassword = async function (req, res, next) {
+  //validate incoming data
+  const value = await authValidator.forgotPasswordValidator.validateAsync(
+    req.body,
+    {
+      abortEarly: true,
+    },
+  );
+
+  //send forgot password otp
+  const otpVerificationToken = await authService.forgotPassword(value);
+  const responseData = {
+    details: otpVerificationToken,
+  };
+
+  req.httpStatus = 200;
+  req.statusCode = 1;
+  req.message = "success";
+  req.data = responseData;
+  req.count = 0;
+  next();
+};
+
+//--handle reset password--//
+export const handleResetPassword = async function (req, res, next) {
+  const { userId } = req.loggedInUser;
+  const value = await authValidator.resetPasswordValidator.validateAsync(
+    req.body,
+    {
+      abortEarly: true,
+    },
+  );
+  value.userId = userId;
+  await authService.resetPassword(value);
+
+  req.httpStatus = 200;
+  req.statusCode = 1;
+  req.message = "success";
+  req.data = {};
+  req.count = 0;
+  next();
+};

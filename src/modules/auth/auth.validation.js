@@ -106,11 +106,6 @@ const verifyLoginOtpValidator = Joi.object({
   otp: Joi.number().required().strict().max(99999999),
 });
 
-//--forgot password validator--//
-const forgotPasswordValidator = Joi.object({
-  email: Joi.string().email().required().trim(),
-}).required();
-
 //--forgot password otp verification validator--//
 const forgotPasswordOtpVerificationValidator = Joi.object({
   otp: Joi.number().required().strict().max(99999999),
@@ -120,6 +115,44 @@ const forgotPasswordOtpVerificationValidator = Joi.object({
 //--update fcm token validator--//
 const updateFcmTokenValidator = Joi.object({
   fcmToken: Joi.string().required().trim(),
+}).required();
+
+//--forgot password validator--//
+const forgotPasswordValidator = Joi.object({
+  resetPasswordVia: Joi.number()
+    .strict()
+    .required()
+    .valid(...VALID_LOGIN_TYPE),
+  email: Joi.string().email().trim().when("resetPasswordVia", {
+    is: LOGIN_TYPE.EMAIL,
+    then: Joi.required(),
+    otherwise: Joi.forbidden(),
+  }),
+  countryCode: Joi.string().trim().when("resetPasswordVia", {
+    is: LOGIN_TYPE.PHONE,
+    then: Joi.required(),
+    otherwise: Joi.forbidden(),
+  }),
+  country: Joi.string().trim().when("resetPasswordVia", {
+    is: LOGIN_TYPE.PHONE,
+    then: Joi.required(),
+    otherwise: Joi.forbidden(),
+  }),
+  phone: Joi.number().strict().positive().when("resetPasswordVia", {
+    is: LOGIN_TYPE.PHONE,
+    then: Joi.required(),
+    otherwise: Joi.forbidden(),
+  }),
+  role: Joi.number()
+    .strict()
+    .required()
+    .valid(...VALID_USER_ROLES)
+    .invalid(USER_ROLES.ADMIN),
+}).required();
+
+//--update fcm token validator--//
+const resetPasswordValidator = Joi.object({
+  password: Joi.string().required().trim(),
 }).required();
 
 export {
@@ -133,4 +166,5 @@ export {
   loginUserValidator,
   vendorloginValidator,
   adminloginValidator,
+  resetPasswordValidator,
 };
