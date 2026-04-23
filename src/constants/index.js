@@ -136,6 +136,11 @@ const JWT_TOKEN_TYPE = {
   LOGIN_OTP_VERIFICATION: 3,
 };
 
+//--default ride search area--//
+const RIDE_SEARCH_AREA = {
+  INITIAL: 5000, // in meteres
+};
+
 export {
   VALID_RECORD_STATUS,
   RECORD_STATUS,
@@ -169,4 +174,5 @@ export {
   VALID_VEHICLE_TYPE,
   VEHICLE_TYPE,
   JWT_TOKEN_TYPE,
+  RIDE_SEARCH_AREA,
 };

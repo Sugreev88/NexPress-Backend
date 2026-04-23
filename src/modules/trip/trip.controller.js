@@ -11,7 +11,7 @@ export const handleAddTripDetails = async function (req, res, next) {
   //save trip details
   value.userId = userId;
   value.role = role;
-  const updatedDetails = await tripService.updateTripDetails(value);
+  const updatedDetails = await tripService.addTripDetails(value);
 
   //response data
   const responseData = {
