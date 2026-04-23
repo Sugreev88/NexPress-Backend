@@ -141,6 +141,11 @@ const RIDE_SEARCH_AREA = {
   INITIAL: 5000, // in meteres
 };
 
+//--queues--//
+const QUEUES = {
+  SEND_REQUEST_TO_NEARBY_DRIVERS_QUEUE: "send-request-nearby-drivers",
+};
+
 export {
   VALID_RECORD_STATUS,
   RECORD_STATUS,
@@ -175,4 +180,5 @@ export {
   VEHICLE_TYPE,
   JWT_TOKEN_TYPE,
   RIDE_SEARCH_AREA,
+  QUEUES,
 };

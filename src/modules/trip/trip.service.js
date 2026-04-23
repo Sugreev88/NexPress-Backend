@@ -4,7 +4,9 @@ import {
   STATUS,
   USER_ROLES,
 } from "../../constants/index.js";
-import { getIO } from "../../core/socket/socket.js";
+import { sendRequestToNearbyDriversQueue } from "../../infrastructure/queue/trip.queue.js";
+import { getIO } from "../../infrastructure/socket/socket.js";
+import { convertToObjectId } from "../auth/auth.helper.js";
 import { fetchFareRule } from "../fare-rules/fare-rules.service.js";
 import { userRepository } from "../user/user.repository.js";
 import { fetchSubCategoryDetails } from "../vehicle-sub-category/vehicle-sub-category.service.js";
@@ -16,8 +18,11 @@ export const addTripDetails = async (data) => {
   const { userId } = data;
   const filter = { userId: userId };
   const options = { upsert: true, new: true };
-  return await nearbyActiveDrivers(data);
+  //add trip request job in queue
+  await addTripRequestJobInQueue(data);
 
+  // return await nearbyActiveDrivers(data);
+  return;
   // return await tripRepository.findAndUpdateTrip({ filter, data, options });
 };
 
@@ -48,9 +53,9 @@ export const getTripFare = async (data) => {
   return fareDetails;
 };
 
-//--nearby drivers--//
+//--nearby active drivers--//
 const nearbyActiveDrivers = async (data) => {
-  const { pickupLocation } = data;
+  const { pickupLocation, subCategoryId } = data;
   const { latitude, longitude } = pickupLocation?.pinpoint;
   const pipeline = [
     {
@@ -77,12 +82,37 @@ const nearbyActiveDrivers = async (data) => {
       },
     },
     {
+      $lookup: {
+        from: "driver_profiles",
+        let: { userId: "$_id" }, // array of productIds
+        pipeline: [
+          {
+            $match: {
+              $expr: { $eq: ["$userId", "$$userId"] }, // match all products
+            },
+          },
+          { $project: { carInfo: 1 } },
+        ],
+        as: "driverProfileDetails",
+      },
+    },
+    {
+      $unwind: {
+        path: "$driverProfileDetails",
+        preserveNullAndEmptyArrays: true,
+      },
+    },
+    {
+      $match: {
+        "driverProfileDetails.carInfo.vehicleSubCategoryId":
+          convertToObjectId(subCategoryId),
+      },
+    },
+    {
       $project: {
-        fullName: 1,
-        phone: 1,
-        role: 1,
-        pinpoint: 1,
+        socketId: 1,
         distanceInKm: 1,
+        driverProfileDetails: 1,
       },
     },
     {
@@ -92,4 +122,28 @@ const nearbyActiveDrivers = async (data) => {
 
   const driverDetails = await userRepository.userAggregation({ pipeline });
   return driverDetails;
+};
+
+//--send trip request to nearby drivers--//
+export const sendRequestToNearbyDrivers = async (data) => {
+  const nearbyDrivers = await nearbyActiveDrivers(data);
+  // console.log(nearbyDrivers, "kjhgfdsdfgh");
+};
+
+//--add trip request job in queue--//
+const addTripRequestJobInQueue = async (data) => {
+  await sendRequestToNearbyDriversQueue.add(
+    "PROCESS_CUSTOMER_TRIP_REQUESTS",
+    data,
+    {
+      // attempts: 3,
+      // backoff: {
+      //   type: "exponential",
+      //   delay: 5000,
+      // },
+      removeOnComplete: true,
+      removeOnFail: true,
+    },
+  );
+  return;
 };

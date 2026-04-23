@@ -54,7 +54,7 @@ const DriverProfileSchema = new mongoose.Schema(
 );
 
 const DriverProfileModel = mongoose.model(
-  "Driver_profiles",
+  "driver_profiles",
   DriverProfileSchema,
 );
 export default DriverProfileModel;

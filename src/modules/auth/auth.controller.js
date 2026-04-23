@@ -154,6 +154,7 @@ export const handleForgotPassword = async function (req, res, next) {
   const otpVerificationToken = await authService.forgotPassword(value);
   const responseData = {
     details: otpVerificationToken,
+    resetPasswordVia: value?.resetPasswordVia,
   };
 
   req.httpStatus = 200;

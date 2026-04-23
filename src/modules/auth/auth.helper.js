@@ -86,7 +86,6 @@ export const decrypt = (encryptedData) => {
 //--extract jwt token data--//
 export const extractJwtTokenData = (req) => {
   const authorizationHeader = req.headers?.["authorization"];
-  console.log(req.headers, "kjhgfdsdfg");
   if (!authorizationHeader) {
     return false;
   }
