@@ -31,4 +31,13 @@ const calculateTripFareValidator = Joi.object({
   dropOffLocation: locationSchema.required(),
 }).required();
 
-export { addTripValidator, calculateTripFareValidator };
+//--accept trip request validator--//
+const acceptTripRequestValidator = Joi.object({
+  tripId: Joi.string().required().trim(),
+}).required();
+
+export {
+  addTripValidator,
+  calculateTripFareValidator,
+  acceptTripRequestValidator,
+};

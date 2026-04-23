@@ -318,8 +318,9 @@ export const forgotPassword = async (data) => {
     filter,
     projection: { _id: 1 },
   });
+  if (!userDetails) ThrowError(`invalid_cred`);
   return await generateOtpVerificationToken({
-    userId: userDetails,
+    userId: userDetails?._id,
     tokenType: JWT_TOKEN_TYPE.FORGOT_PASSWORD_OTP_VERIFICATION,
   });
 };

@@ -43,13 +43,13 @@ router
   );
 
 //--verify login otp--//
-router
-  .route("/login-otp-verify")
-  .post(
-    verifyOtpToken,
-    tryCatchHandler(authController.handleLoginOtpVerification),
-    send_Response,
-  );
+// router
+//   .route("/login-otp-verify")
+//   .post(
+//     verifyOtpToken,
+//     tryCatchHandler(authController.handleLoginOtpVerification),
+//     send_Response,
+//   );
 
 //--update fcm token--//
 router

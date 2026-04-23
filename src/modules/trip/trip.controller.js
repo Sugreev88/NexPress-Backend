@@ -70,3 +70,31 @@ export const handleGetTripFare = async function (req, res, next) {
   req.count = 0;
   next();
 };
+
+//--handle accept trip request--//
+export const handleAcceptTripRequest = async function (req, res, next) {
+  const { userId, role } = req.loggedInUser;
+  const value = await tripValidator.acceptTripRequestValidator.validateAsync(
+    req.body,
+    {
+      abortEarly: true,
+    },
+  );
+
+  //accept trip request
+  value.userId = userId;
+  value.role = role;
+  const details = await tripService.acceptTripRequest(value);
+
+  //response data
+  const responseData = {
+    details: details,
+  };
+
+  req.httpStatus = 200;
+  req.statusCode = 1;
+  req.message = "success";
+  req.data = responseData;
+  req.count = 0;
+  next();
+};

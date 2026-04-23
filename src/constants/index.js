@@ -146,6 +146,24 @@ const QUEUES = {
   SEND_REQUEST_TO_NEARBY_DRIVERS_QUEUE: "send-request-nearby-drivers",
 };
 
+//--socket events--//
+const SOCKET_EVENTS = {
+  TRIP_REQUEST: "trip_request",
+  TRIP_REQUEST_ACCEPTED_BY_DRIVER: "trip_request_accepted_by_driver",
+};
+
+//--trip status--//
+const TRIP_STATUS = {
+  PENDING: 1,
+  ACCEPTED: 2,
+  DRIVER_ARRIVED: 3,
+  TRIP_STARTED: 4,
+  TRIP_ENDED: 5,
+  DRIVER_NO_SHOW: 6, //driver did not arrived at pickup location
+  CUSTOMER_NO_SHOW: 7, //customer is not available at pickup location
+};
+const VALID_TRIP_STATUS = Object.values(TRIP_STATUS);
+
 export {
   VALID_RECORD_STATUS,
   RECORD_STATUS,
@@ -181,4 +199,7 @@ export {
   JWT_TOKEN_TYPE,
   RIDE_SEARCH_AREA,
   QUEUES,
+  SOCKET_EVENTS,
+  VALID_TRIP_STATUS,
+  TRIP_STATUS,
 };

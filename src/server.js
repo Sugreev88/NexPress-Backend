@@ -9,6 +9,7 @@ import { logsHandler } from "./middleware/logsHandler.js";
 import * as db from "./infrastructure/db/db.js";
 import { initializeRoutes } from "./routes/index.js";
 import * as workerFile from "./infrastructure/worker/trip.worker.js";
+import { initSocket } from "./infrastructure/socket/socket.js";
 const { ENVIRONMENT, P_KEY_PATH, C_PATH } = process.env;
 
 const app = express();
@@ -55,12 +56,14 @@ if (ENVIRONMENT === "production") {
   let httpsServer;
   httpsServer = https.createServer(options, app);
   console.log(`✅ ENVIRONMENT = ${ENVIRONMENT}`);
-  console.log(`✅ ZodiaQ Server Started On PORT:${PORT}`);
+  console.log(`✅ Unigo Server Started On PORT:${PORT}`);
+  initSocket(server);
   httpsServer.listen(PORT);
 } else {
   server.listen(PORT, () => {
     console.log(`✅ ENVIRONMENT = ${ENVIRONMENT}`);
-    console.log(`✅ Test Auth Server Started On PORT:${PORT}`);
+    console.log(`✅ Unigo Server Started On PORT:${PORT}`);
   });
+  initSocket(server);
 }
 //--//

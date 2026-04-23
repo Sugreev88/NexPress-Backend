@@ -40,4 +40,14 @@ router
     send_Response,
   );
 
+//--accept trip request --//
+router
+  .route("/request/accept")
+  .post(
+    verifyLogintoken,
+    allowedRoles([USER_ROLES.DRIVER]),
+    tryCatchHandler(tripController.handleAcceptTripRequest),
+    send_Response,
+  );
+
 export default router;

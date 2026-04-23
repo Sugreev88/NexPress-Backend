@@ -155,6 +155,12 @@ const responseMessage = ({ title, lang = "en", key }) => {
     profile_setup_incomplete_for_online: {
       en: "Your profile setup is incomplete. Please complete it to go online.",
     },
+    invalid_trip_id: {
+      en: "Invalid trip id",
+    },
+    invalid_cred: {
+      en: "Invalid credentials",
+    },
   };
 
   if (!messages[title]) {
