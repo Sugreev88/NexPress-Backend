@@ -193,14 +193,8 @@ const addTripRequestJobInQueue = async (data) => {
 
 export const acceptTripRequest = async (data) => {
   const { tripId, userId, role } = data;
-  switch (role) {
-    case USER_ROLES.DRIVER:
-      await sendDriverAcceptTripRequestEvent({ tripId, userId, role });
-      break;
-    case USER_ROLES.CUSTOMER:
-      await customerAcceptTrip({ tripId, userId, role });
-      break;
-  }
+  await sendDriverAcceptTripRequestEvent({ tripId, userId, role });
+  return;
 };
 
 //--driver accept trip request--//
@@ -230,6 +224,12 @@ export const sendDriverAcceptTripRequestEvent = async (data) => {
       }),
     ]);
 
+  //update trip status
+  await tripRepository.findByIdAndUpdateTrip({
+    id: tripId,
+    data: { tripStatus: TRIP_STATUS.DRIVER_ACCEPTED, driverId: userId },
+  });
+
   //send event back to customer
   const customerSocketId = customerDetails?.socketId;
   const eventData = {
@@ -242,49 +242,6 @@ export const sendDriverAcceptTripRequestEvent = async (data) => {
     },
   };
   emitEvent(eventData);
-  return;
-};
-
-//--customer accept trip--//
-const customerAcceptTrip = async (data) => {
-  const { tripId, userId } = data;
-
-  //find trip details
-  const tripDetails = await tripRepository.findTrip({
-    filter: { _id: tripId, tripStatus: TRIP_STATUS.PENDING },
-  });
-  if (!tripDetails) ThrowError(`invalid_trip_id`);
-  const driverUserId = tripDetails?.driverId;
-
-  //find driver details and customer details
-  const [driverDetails, customerDetails] = await Promise.all([
-    userRepository.findUser({
-      filter: { _id: driverUserId },
-      projection: { socketId: 1 },
-    }),
-    userRepository.findUser({
-      filter: { _id: userId },
-      projection: { fullName: 1, photo: 1, phone },
-    }),
-  ]);
-
-  //send event back to customer
-  const driverSocketId = driverDetails?.socketId;
-  const eventData = {
-    eventName: SOCKET_EVENTS.TRIP_REQUEST_ACCEPTED_BY_USER,
-    socketIds: driverSocketId,
-    data: {
-      customerDetails: customerDetails,
-      tripDetails: tripDetails,
-    },
-  };
-  emitEvent(eventData);
-
-  //update trip status
-  await tripRepository.findByIdAndUpdateTrip({
-    id: tripId,
-    data: { tripStatus: TRIP_STATUS.ACCEPTED },
-  });
 
   return;
 };

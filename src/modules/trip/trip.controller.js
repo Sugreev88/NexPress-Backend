@@ -74,6 +74,7 @@ export const handleGetTripFare = async function (req, res, next) {
 //--handle accept trip request--//
 export const handleAcceptTripRequest = async function (req, res, next) {
   const { userId, role } = req.loggedInUser;
+
   const value = await tripValidator.acceptTripRequestValidator.validateAsync(
     req.body,
     {

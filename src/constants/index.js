@@ -156,7 +156,7 @@ const SOCKET_EVENTS = {
 //--trip status--//
 const TRIP_STATUS = {
   PENDING: 1,
-  ACCEPTED: 2,
+  DRIVER_ACCEPTED: 2,
   DRIVER_ARRIVED: 3,
   TRIP_STARTED: 4,
   TRIP_ENDED: 5,
