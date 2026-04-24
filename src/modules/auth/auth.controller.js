@@ -26,12 +26,17 @@ export const handleUserRegistartion = async function (req, res, next) {
   }
 
   //save user details
-  await authService.registerUser(value);
+  const details = await authService.registerUser(value);
+
+  //response data
+  const responseData = {
+    details: details,
+  };
 
   req.httpStatus = 200;
   req.statusCode = 1;
   req.message = "success";
-  req.data = {};
+  req.data = responseData;
   req.count = 0;
   next();
 };

@@ -150,6 +150,7 @@ const QUEUES = {
 const SOCKET_EVENTS = {
   TRIP_REQUEST: "trip_request",
   TRIP_REQUEST_ACCEPTED_BY_DRIVER: "trip_request_accepted_by_driver",
+  TRIP_REQUEST_ACCEPTED_BY_USER: "trip_request_accepted_by_user",
 };
 
 //--trip status--//

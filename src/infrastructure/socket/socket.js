@@ -40,3 +40,12 @@ export const getIO = () => {
   }
   return io;
 };
+
+//--emit event--//
+export const emitEvent = ({ eventName, socketIds, data }) => {
+  const io = getIO();
+  io.to(socketIds).emit(eventName, {
+    details: data,
+  });
+  return;
+};

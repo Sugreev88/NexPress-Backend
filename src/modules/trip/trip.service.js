@@ -8,7 +8,7 @@ import {
 } from "../../constants/index.js";
 import { ThrowError } from "../../error/errorHandler.js";
 import { sendRequestToNearbyDriversQueue } from "../../infrastructure/queue/trip.queue.js";
-import { getIO } from "../../infrastructure/socket/socket.js";
+import { emitEvent, getIO } from "../../infrastructure/socket/socket.js";
 import { convertToObjectId } from "../auth/auth.helper.js";
 import { fetchFareRule } from "../fare-rules/fare-rules.service.js";
 import { driverProfileRepository } from "../user/driver/driver-profile.repository.js";
@@ -195,56 +195,96 @@ export const acceptTripRequest = async (data) => {
   const { tripId, userId, role } = data;
   switch (role) {
     case USER_ROLES.DRIVER:
-      await driverAcceptTripRequest({ tripId, userId, role });
+      await sendDriverAcceptTripRequestEvent({ tripId, userId, role });
       break;
     case USER_ROLES.CUSTOMER:
-      // await acceptTripRequestsByCustomer({ tripId, userId, role });
+      await customerAcceptTrip({ tripId, userId, role });
       break;
   }
 };
 
 //--driver accept trip request--//
-export const driverAcceptTripRequest = async (data) => {
-  const { tripId, userId, role } = data;
+export const sendDriverAcceptTripRequestEvent = async (data) => {
+  const { tripId, userId } = data;
 
   //find trip details
   const tripDetails = await tripRepository.findTrip({
     filter: { _id: tripId, tripStatus: TRIP_STATUS.PENDING },
   });
-
-  const [driverDetails, driverProfileDetails] = await Promise.all([
-    userRepository.findUser({
-      filter: { _id: userId },
-      projection: { fullName: 1, photo: 1 },
-    }),
-    driverProfileRepository.findDriverProfile({
-      filter: { userId: userId },
-    }),
-  ]);
   if (!tripDetails) ThrowError(`invalid_trip_id`);
+  const customerUserId = tripDetails?.userId;
 
-  console.log(driverProfileDetails, "driverProfileDetails");
+  //find driver details and customer details
+  const [customerDetails, driverDetails, driverProfileDetails] =
+    await Promise.all([
+      userRepository.findUser({
+        filter: { _id: customerUserId },
+        projection: { socketId: 1 },
+      }),
+      userRepository.findUser({
+        filter: { _id: userId },
+        projection: { fullName: 1, photo: 1 },
+      }),
+      driverProfileRepository.findDriverProfile({
+        filter: { userId: userId },
+      }),
+    ]);
+
+  //send event back to customer
+  const customerSocketId = customerDetails?.socketId;
+  const eventData = {
+    eventName: SOCKET_EVENTS.TRIP_REQUEST_ACCEPTED_BY_DRIVER,
+    socketIds: customerSocketId,
+    data: {
+      driverDetails: driverDetails,
+      carInfo: driverProfileDetails?.carInfo,
+      tripDetails: tripDetails,
+    },
+  };
+  emitEvent(eventData);
+  return;
 };
 
-//--send trip accept event to customer--//
-const sendTripAcceptEventToCustomer = async (data) => {
-  const { tripId, driverDetails, tripDetails } = data;
-  const io = getIO();
+//--customer accept trip--//
+const customerAcceptTrip = async (data) => {
+  const { tripId, userId } = data;
 
-  const customerDetails = await userRepository.findUser({
-    filter: { _id: tripDetails.userId },
-    projection: { socketId: 1 },
+  //find trip details
+  const tripDetails = await tripRepository.findTrip({
+    filter: { _id: tripId, tripStatus: TRIP_STATUS.PENDING },
   });
-  console.log(customerDetails);
+  if (!tripDetails) ThrowError(`invalid_trip_id`);
+  const driverUserId = tripDetails?.driverId;
 
-  // const driverDetails = {};
-  const socketId = customerDetails?.socketId;
-  if (socketId) {
-    io.to(socketId).emit(SOCKET_EVENTS.TRIP_REQUEST_ACCEPTED_BY_DRIVER, {
-      details: {
-        tripId,
-        driverDetails,
-      },
-    });
-  }
+  //find driver details and customer details
+  const [driverDetails, customerDetails] = await Promise.all([
+    userRepository.findUser({
+      filter: { _id: driverUserId },
+      projection: { socketId: 1 },
+    }),
+    userRepository.findUser({
+      filter: { _id: userId },
+      projection: { fullName: 1, photo: 1, phone },
+    }),
+  ]);
+
+  //send event back to customer
+  const driverSocketId = driverDetails?.socketId;
+  const eventData = {
+    eventName: SOCKET_EVENTS.TRIP_REQUEST_ACCEPTED_BY_USER,
+    socketIds: driverSocketId,
+    data: {
+      customerDetails: customerDetails,
+      tripDetails: tripDetails,
+    },
+  };
+  emitEvent(eventData);
+
+  //update trip status
+  await tripRepository.findByIdAndUpdateTrip({
+    id: tripId,
+    data: { tripStatus: TRIP_STATUS.ACCEPTED },
+  });
+
+  return;
 };

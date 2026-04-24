@@ -49,7 +49,7 @@ const initializeRoutes = (app) => {
   //--cms routes--//
   app.use(`${V1_BASE_URL}/cms`, cmsRoute);
 
-  //--cms routes--//
+  //--trip routes--//
   app.use(`${V1_BASE_URL}/trip`, tripRoute);
 
   //--pharmmacy route -//

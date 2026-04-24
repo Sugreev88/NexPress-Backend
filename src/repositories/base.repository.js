@@ -93,4 +93,8 @@ export class BaseRepository {
   async distinct({ field, match = {} }) {
     return await this.model.distinct(field, match);
   }
+
+  async findByIdAndUpdate({ id, data, options = {} }) {
+    return await this.model.findByIdAndUpdate(id, data, options);
+  }
 }

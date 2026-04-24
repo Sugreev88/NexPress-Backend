@@ -19,6 +19,7 @@ import { registerUserOnAgora } from "./agora.helper.js";
 //--register user--//
 export const registerUser = async (data) => {
   const { password, role } = data;
+  let otpVerificationToken;
   switch (role) {
     case USER_ROLES.CUSTOMER:
       //hash password
@@ -31,9 +32,12 @@ export const registerUser = async (data) => {
       const userId = userDetails?._id;
       await agoraRegistartion({ userId });
 
+      otpVerificationToken = await generateOtpVerificationToken({
+        userId: userId,
+      });
       break;
   }
-  return;
+  return otpVerificationToken;
 };
 
 //--const register user on agora--//

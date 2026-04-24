@@ -34,6 +34,10 @@ export class TripRepository extends BaseRepository {
     return await this.exists({ filter });
   }
 
+  async findByIdAndUpdateTrip({ id, data, options }) {
+    return await this.findByIdAndUpdate({ id, data, options });
+  }
+
   async tripAggregation({ pipeline }) {
     return await this.aggregate({ pipeline });
   }
