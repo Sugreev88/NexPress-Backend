@@ -1,3 +1,4 @@
+import "dotenv/config";
 import express from "express";
 import fs from "fs";
 import cors from "cors";
@@ -56,13 +57,13 @@ if (ENVIRONMENT === "production") {
   let httpsServer;
   httpsServer = https.createServer(options, app);
   console.log(`✅ ENVIRONMENT = ${ENVIRONMENT}`);
-  console.log(`✅ Unigo Server Started On PORT:${PORT}`);
+  console.log(`✅ NexPress Server Started On PORT:${PORT}`);
   initSocket(server);
   httpsServer.listen(PORT);
 } else {
   server.listen(PORT, () => {
     console.log(`✅ ENVIRONMENT = ${ENVIRONMENT}`);
-    console.log(`✅ Unigo Server Started On PORT:${PORT}`);
+    console.log(`✅ NexPress Server Started On PORT:${PORT}`);
   });
   initSocket(server);
 }
